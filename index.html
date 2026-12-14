@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>GrowTime · v18.48au</title>
+<title>GrowTime · v18.48av</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
@@ -951,6 +951,11 @@
   .r-stat-pts-num i{font-size:18px;font-weight:600;color:#166534;font-style:normal;margin-left:3px;}
   .r-stat-pts-cash{font-size:30px;font-weight:700;color:#b45309;}  /* v18.48p: 累计金额显示, 跟 .r-stat-pts-num 并排, 略小一档 */
   .r-stat-sub{font-size:12.5px;color:#166534;margin-top:4px;opacity:.85;}
+  .r-stat-rate{font-size:12px;color:#166534;background:rgba(255,255,255,.6);border:1px dashed #86efac;border-radius:999px;padding:3px 10px;cursor:pointer;margin-top:4px;display:inline-flex;align-items:center;gap:4px;transition:border-color .15s,background .15s;}  /* v18.48av: 顶部积分兑现比例入口 */
+  .r-stat-rate:hover{border-color:#22c55e;background:#fff;}
+  .r-stat-rate .r-rate-pen{font-size:11px;opacity:.85;}
+  #rStatCash{cursor:pointer;border-bottom:1px dashed transparent;transition:border-color .15s;}  /* v18.48av: 顶部金额可点改比例 */
+  #rStatCash:hover{border-color:#b45309;}
 
   .r-section-hd{font-size:14px;font-weight:700;color:#374151;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .r-hint{font-size:11.5px;color:var(--muted);font-weight:400;}
@@ -1725,7 +1730,7 @@
 <script>
 const SUPABASE_URL='https://jioitybssvfberfpqvgv.supabase.co';
 const SUPABASE_KEY='sb_publishable_3AU_UCoAnMu_a1gO_n6HUA_h7_DiuNt';
-const APP_VERSION='v18.48au';  // 部署版本号 — 供自动更新检测 (与服务端 index.html 的 <title> 比对); 每次部署记得同步改这两处
+const APP_VERSION='v18.48av';  // 部署版本号 — 供自动更新检测 (与服务端 index.html 的 <title> 比对); 每次部署记得同步改这两处
 
 /* 自定义名称：localStorage 持久化，刷新保留 */
 const DEFAULT_LABELS={app:'热忱工作台', home:'🏠 首页', todo:'📋 待办事项', memo:'📝 备忘录', eye:'🌿 护眼记', warm:'💗 暖记', farm:'🌾 我的农场', water:'💧 喝水', saving:'💰 存钱', reward:'🌟 奖励', calc:'🧮 预扣'};
@@ -5815,7 +5820,7 @@ const REWARD_DEFAULT_GIFTS = [  // v18.48o: 加 cash 字段 — 礼物现金等�
   {id:'g5', name:'去动物园/公园一日', points:150, cash:50, note:'出游'},
   {id:'g6', name:'乐高/大玩具', points:300, cash:100, note:'大目标'},
 ];
-const REWARD_DEFAULT_SETTINGS = {childName:'宝贝', settleDay:1, goalText:'', parentText:'', pageTitle:'宝贝的奖励本'};
+const REWARD_DEFAULT_SETTINGS = {childName:'宝贝', settleDay:1, goalText:'', parentText:'', pageTitle:'宝贝的奖励本', pointCash:0.1};  // v18.48av: pointCash = 1 积分可兑现多少元现金 (默认 0.1 元)
 
 let rewardTasks = REWARD_DEFAULT_TASKS.slice();
 let rewardGifts = REWARD_DEFAULT_GIFTS.slice();
@@ -5951,6 +5956,16 @@ function saveRewardGifts(){ return _saveRewardKey('reward_gifts', rewardGifts); 
 function saveRewardLog(){ return _saveRewardKey('reward_log', rewardLog); }
 function saveRewardSettings(){ return _saveRewardKey('reward_settings', rewardSettings); }
 
+/* v18.48av: 积分兑现比例 — 1 积分 = 多少元现金 (默认 0.1, 可在奖励页顶部点击修改) */
+function rewardPointRate(){
+  const v = rewardSettings ? Number(rewardSettings.pointCash) : NaN;
+  return (isFinite(v) && v >= 0) ? v : 0.1;
+}
+function rewardFmtRate(r){
+  const n = Number(r);
+  return isFinite(n) ? String(Math.round(n*10000)/10000) : '0.1';
+}
+
 function rewardTotals(){
   let pointsBal=0, pointsEarnedTotal=0;
   let cashEarnedMonth=0, cashEarnedAll=0;
@@ -5974,6 +5989,7 @@ function rewardTotals(){
       const c=Number(e.cash)||0;
       if((e.month||'')===month) cashSettledMonth += c;
       cashSettledAll += c;
+      pointsBal -= (Number(e.pointsConverted)||0);   // v18.48av: 结算时已把积分折现发掉, 扣掉对应积分 (避免重复兑现)
     }
   });
   return {
@@ -6038,20 +6054,29 @@ async function rewardRedeem(giftId){
 
 async function rewardSettleMonth(){
   const t=rewardTotals();
-  if(t.cashThisMonth<=0.005){ toast('本月没有待结算的现金'); return; }
+  const rate=rewardPointRate();
+  const ptsNow=Math.max(0, t.pointsBal);                          // v18.48av: 可兑现积分 (负分不折现)
+  const ptsCash=Math.round(ptsNow*rate*100)/100;                  // v18.48av: 积分兑现现金 = 积分 × 每积分金额
+  const total=Math.round((t.cashThisMonth+ptsCash)*100)/100;      // v18.48av: 待结算合计 = 任务现金 + 积分兑现
+  if(total<=0.005){ toast('本月没有待结算的现金或可兑现积分'); return; }
   const monthName = t.month.replace('-','年')+'月';
-  if(!await rewardConfirm(`确认结算${monthName}现金 ¥${t.cashThisMonth.toFixed(2)}? 结算后将记录为已发放, 计入历史。`)) return;
+  const detail = ptsCash>0
+    ? `任务现金 ¥${t.cashThisMonth.toFixed(2)} + 积分兑现 ${ptsNow}分×¥${rewardFmtRate(rate)}=¥${ptsCash.toFixed(2)}, 合计 ¥${total.toFixed(2)}`
+    : `¥${total.toFixed(2)}`;
+  if(!await rewardConfirm(`确认结算${monthName}现金? ${detail}。结算后积分兑现部分会扣掉对应积分, 并记录为已发放, 计入历史。`)) return;
   rewardLog.push({
     id: _rewardNewId(),
     type:'settle',
     name: `${monthName}现金结算`,
-    cash: t.cashThisMonth,
+    cash: t.cashThisMonth,          // v18.48av: 仅任务现金部分 (保持 cashAllTime 账目一致)
+    pointsConverted: ptsNow,        // v18.48av: 本次折现扣掉的积分
+    pointCash: ptsCash,             // v18.48av: 积分折现的现金 (与 cash 相加 = 实际发放总额)
     ts: new Date().toISOString(),
     month: t.month,
   });
   await saveRewardLog();
   _rewardRenderHome();
-  toast(`💰 ${monthName}已结算 ¥${t.cashThisMonth.toFixed(2)}`);
+  toast(`💰 ${monthName}已结算 ¥${total.toFixed(2)}${ptsCash>0?` (含积分兑现 ¥${ptsCash.toFixed(2)})`:''}`);
   document.dispatchEvent(new CustomEvent('reward:changed'));
 }
 
@@ -6068,6 +6093,28 @@ async function rewardDelLogEntry(id){
 async function rewardSetChildName(name){ rewardSettings.childName=name||'宝贝'; await saveRewardSettings(); _rewardRenderHome(); }
 async function rewardSetText(field, val){ rewardSettings[field]=val||''; await saveRewardSettings(); if(typeof view!=='undefined'&&view==='reward') renderReward(); }
 async function rewardSetSettleDay(d){ rewardSettings.settleDay=Math.max(1,Math.min(28,Number(d)||1)); await saveRewardSettings(); if(typeof view!=='undefined'&&view==='reward') renderReward(); }
+
+/* v18.48av: 奖励页顶部「1 分 = ¥0.1」/ 金额 → 弹窗修改 1 积分可兑现多少元现金 (默认 0.1) */
+async function rewardEditPointRate(){
+  rewardLockInc();
+  try{
+    const v=await rewardModal({title:'⚙️ 积分兑现比例', submitText:'保存', fields:[
+      {key:'rate', label:'1 积分 = 多少元现金 (默认 0.1)', value:rewardFmtRate(rewardPointRate()), placeholder:'0.1'},
+    ]});
+    if(!v){ rewardLockReleaseAfter(500); return; }
+    const raw=String(v.rate==null?'':v.rate).replace(/[\s¥,]/g,'');
+    const n=parseFloat(raw);
+    if(isNaN(n)||n<0){ toast('请输入 0 或正数, 例: 0.1'); rewardLockReleaseAfter(500); return; }
+    rewardSettings.pointCash=Math.round(n*10000)/10000;
+    if(typeof view!=='undefined'&&view==='reward') renderReward();
+    const ok=await saveRewardSettings();
+    if(ok===false) toast('云端保存失败, 请刷新或重试'); else toast('✓ 已保存: 1 分 = ¥'+rewardFmtRate(rewardPointRate()));
+    rewardLockReleaseAfter(1500);
+  }catch(e){
+    rewardLockReleaseAfter(500);
+    throw e;
+  }
+}
 
 /* v18.48g: 奖励页大标题原地可编辑 — 点标题 → input → 回车/blur 保存 → 云端同步. 默认「宝贝的奖励本」, 同时支持自定义前缀 emoji (例: '⭐ 小明的成长记') */
 function rewardEditTitle(){
@@ -6257,6 +6304,13 @@ function renderReward(){
   const t=rewardTotals();
   const cn=rewardSettings.childName||'宝贝';  // 首页联动卡用, 标题已改为 pageTitle
   const monthName = t.month.replace('-','年')+'月';
+  /* v18.48av: 积分兑现比例 (1积分=多少钱, 默认0.1, 顶部可改) */
+  const rate=rewardPointRate();
+  const rateTxt=rewardFmtRate(rate);
+  const topCash=Math.round(t.pointsBal*rate*100)/100;          // 顶部金额 = 当前积分 × 每积分金额
+  const ptsNow=Math.max(0, t.pointsBal);                       // 可兑现积分 (负分不折现)
+  const ptsCashNow=Math.round(ptsNow*rate*100)/100;            // 积分可兑现现金
+  const settleTotal=Math.round((t.cashThisMonth+ptsCashNow)*100)/100;  // 待结算合计 = 任务现金 + 积分兑现
   const addTasks=(rewardTasks||[]).filter(x=>x.kind!=='deduct'&&x.enabled!==false);
   const deductTasks=(rewardTasks||[]).filter(x=>x.kind==='deduct'&&x.enabled!==false);
   const groupBy=(arr)=>arr.reduce((m,x)=>{ (m[x.cat||'其他']=m[x.cat||'其他']||[]).push(x); return m; },{});
@@ -6293,10 +6347,11 @@ function renderReward(){
 
   const settleHtml=`
     <div class="r-cash">
-      <div class="r-cash-row"><span>${esc(monthName)}待结算</span><b class="r-cash-amt">¥${t.cashThisMonth.toFixed(2)}</b></div>
+      <div class="r-cash-row"><span>${esc(monthName)}待结算</span><b class="r-cash-amt">¥${settleTotal.toFixed(2)}</b></div>  <!-- v18.48av: 待结算改为 任务现金+积分兑现 合计 -->
+      <div class="r-cash-row sub"><span>任务现金 ¥${t.cashThisMonth.toFixed(2)} + 积分兑现 ${ptsNow}分×¥${rateTxt} = ¥${ptsCashNow.toFixed(2)}</span></div>  <!-- v18.48av: 积分兑现明细, 结算时一起发放 -->
       <div class="r-cash-row sub"><span>本月挣到 ¥${t.cashEarnedMonth.toFixed(2)} · 已发放 ¥${t.cashSettledMonth.toFixed(2)}</span></div>
       <div class="r-cash-row sub"><span>全部时间: 挣 ¥${t.cashAllTime.toFixed(2)} · 发放 ¥${(t.cashAllTime - t.cashThisMonth).toFixed(2)}</span></div>
-      <button class="btn" id="rSettleBtn" ${t.cashThisMonth<=0.005?'disabled':''} style="margin-top:10px;width:100%;">💰 结算${esc(monthName)}现金</button>
+      <button class="btn" id="rSettleBtn" ${settleTotal<=0.005?'disabled':''} style="margin-top:10px;width:100%;">💰 结算${esc(monthName)}现金</button>
     </div>`;
 
   const recents=(rewardLog||[]).slice().sort((a,b)=>(b.ts||'').localeCompare(a.ts||'')).slice(0,30);
@@ -6314,8 +6369,11 @@ function renderReward(){
       right=`-${e.pointsSpent}分`;
       cls='r-rec-redeem';
     } else if(e.type==='settle'){
-      left=`💰 结算 · ${esc(e.name)}`;
-      right=`¥${e.cash>0?'+':''}${Number(e.cash).toFixed(2)}`;
+      const pc=Number(e.pointCash)||0;                              // v18.48av: 积分兑现部分
+      const totalCash=(Number(e.cash)||0)+pc;                       // v18.48av: 实际发放总额 = 任务现金 + 积分兑现
+      const pcNote=(Number(e.pointsConverted)||0)>0 ? ` · 含积分${e.pointsConverted}分兑现¥${pc.toFixed(2)}` : '';
+      left=`💰 结算 · ${esc(e.name)}${pcNote}`;
+      right=`¥${totalCash>0?'+':''}${totalCash.toFixed(2)}`;
       cls='r-rec-settle';
     }
     return `<div class="r-rec ${cls}"><div class="r-rec-l"><div class="r-rec-name">${left}</div><div class="r-rec-time">${fmtTime(e.ts)}</div></div><div class="r-rec-r"><span>${right}</span><button class="r-rec-x" data-rdel="${esc(e.id)}" title="删除">×</button></div></div>`;
@@ -6328,8 +6386,9 @@ function renderReward(){
     <div class="card r-stat">
       <div class="r-stat-left">
         <div class="r-stat-name" id="rPageTitle" title="点我修改标题">${esc(rewardSettings.pageTitle || '宝贝的奖励本')}</div>
-        <div class="r-stat-pts"><span class="r-stat-pts-num">${t.pointsBal} <i>分</i></span><span class="r-stat-pts-cash">¥${t.cashAllTime.toFixed(2)}</span></div>  <!-- v18.48p: 分数旁追加累计金额显示 -->
+        <div class="r-stat-pts"><span class="r-stat-pts-num">${t.pointsBal} <i>分</i></span><span class="r-stat-pts-cash" id="rStatCash" title="点我修改 1 积分兑换多少现金">¥${topCash.toFixed(2)}</span></div>  <!-- v18.48av: 金额改为按「积分×每积分兑现比例」实时显示 -->
         <div class="r-stat-sub">累计挣到 ${t.pointsEarnedTotal} 分 · 累计金额 ¥${t.cashAllTime.toFixed(2)}</div>  <!-- v18.48o: 本月待结算 → 累计金额 (历史未结总额 cashAllTime = 累计挣 - 累计发放) -->
+        <div class="r-stat-rate" id="rRateEdit" title="点我修改 1 积分兑换多少现金">1 分 = ¥${rateTxt} <span class="r-rate-pen">✏️ 改</span></div>  <!-- v18.48av: 积分兑现比例入口, 点击弹窗修改 -->
       </div>
     </div>
 
@@ -6399,6 +6458,8 @@ function renderReward(){
   const rGoal=$('rGoal'); if(rGoal){ rGoal.onblur=()=>rewardSetText('goalText',rGoal.value); }
   /* v18.48p: 删除 rParent onblur 绑定 (UI 已下线, 避免绑定空对象) */
   const rpt=$('rPageTitle'); if(rpt) rpt.onclick=rewardEditTitle;
+  const rRate=$('rRateEdit'); if(rRate) rRate.onclick=rewardEditPointRate;          // v18.48av: 顶部比例入口
+  const rStatCash=$('rStatCash'); if(rStatCash) rStatCash.onclick=rewardEditPointRate;  // v18.48av: 点顶部金额也能改比例
 
   /* v18.48k 焦点恢复 (见函数顶部说明): 用户正在输入 #rGoal/#rParent/#rName/#rSettleDay 时, renderReward 重建后应保留光标位置 + 未保存的文字, 不打断用户 */
   if(prevFocusId){
