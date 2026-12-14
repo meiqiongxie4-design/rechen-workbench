@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>GrowTime · v18.48av</title>
+<title>GrowTime · v18.48aw</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
@@ -1016,10 +1016,25 @@
   .r-rec-x:hover{background:#fef2f2;color:#dc2626;border-color:#fecaca;}
 
   .r-mgr{display:flex;flex-direction:column;gap:6px;}
-  .r-mgr-row{display:grid;grid-template-columns:60px 1fr auto auto;gap:8px;align-items:center;padding:8px 10px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;font-size:13px;}
+  .r-mgr-row{display:grid;grid-template-columns:18px 28px 58px 1fr auto auto;gap:8px;align-items:center;padding:8px 10px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;font-size:13px;}
+  .r-mgr-ck{width:16px;height:16px;margin:0;accent-color:#22c55e;cursor:pointer;-webkit-tap-highlight-color:transparent;}  /* v18.48aw: 清单行勾选框 */
+  .r-drag{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:#94a3b8;font-size:16px;line-height:1;cursor:grab;background:#fff;border:1px solid var(--line);border-radius:6px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}  /* v18.48aw: 拖拽排序手柄 (手机/电脑通用 pointer 事件) */
+  .r-drag:active,.r-mgr-row.r-dragging .r-drag{cursor:grabbing;color:#15803d;border-color:var(--accent);background:var(--accent-soft);}
+  .r-mgr-cat{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .r-mgr-name{min-width:0;word-break:break-word;}
+  .r-mgr-score{white-space:nowrap;}
+  .r-mgr-ops{display:flex;gap:6px;}
+  .r-mgr-row.r-dragging{opacity:.92;border-color:var(--accent);background:#fff;box-shadow:0 4px 14px rgba(34,197,94,.2);}
+  body.r-sorting{user-select:none;-webkit-user-select:none;}
+  .r-mgr-tools{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;}  /* v18.48aw: 清单标题右侧 全选/删除选中/+加 */
+  .r-selall{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:#475569;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  .r-selall input{width:15px;height:15px;margin:0;accent-color:#22c55e;cursor:pointer;}
   .r-mgr-btn{padding:4px 10px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
   .r-mgr-btn:hover{border-color:var(--accent);color:var(--accent);}
   .r-mgr-btn.danger:hover{border-color:#dc2626;color:#dc2626;}
+  .r-mgr-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .r-mgr-btn:disabled:hover{border-color:var(--line);color:var(--text);}
+  .r-mgr-btn.danger:disabled:hover{border-color:var(--line);color:var(--text);}
   .r-mgr-add{padding:4px 12px;border:1px solid var(--accent);background:var(--accent-soft);color:#15803d;border-radius:6px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
   .r-mgr-add:hover{background:var(--accent);color:#fff;}
 
@@ -1037,11 +1052,13 @@
     .r-task{padding:8px 10px;font-size:13px;}
     .r-task-pts{font-size:11.5px;}
     .r-cash-amt{font-size:20px;}
-    .r-mgr-row{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:12.5px;}
-    .r-mgr-row>span:nth-child(1){flex:0 0 50px;color:var(--muted);}
-    .r-mgr-row>span:nth-child(2){flex:1 1 calc(100% - 58px);font-weight:600;}
-    .r-mgr-row>span:nth-child(3){flex:0 0 100%;color:var(--muted);font-size:11.5px;}
-    .r-mgr-row>span:nth-child(4){flex:0 0 auto;margin-left:auto;}
+    .r-mgr-row{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:12.5px;align-items:center;}
+    .r-mgr-ck{flex:0 0 auto;}
+    .r-drag{flex:0 0 auto;}
+    .r-mgr-cat{flex:0 0 42px;color:var(--muted);}  /* v18.48aw: 改用 class 定位, 前面多了勾选框+拖拽手柄 */
+    .r-mgr-name{flex:1 1 calc(100% - 104px);font-weight:600;}
+    .r-mgr-score{flex:0 0 100%;color:var(--muted);font-size:11.5px;}
+    .r-mgr-ops{flex:0 0 auto;margin-left:auto;}
     /* v18.48c: 手机端奖励卡不需要单独样式, 直接继承 .hc mobile rule */
   }   /* v18.48l fix: 上面这个 @media (max-width:640px) 必须用 } 收尾, 否则下面 .r-modal* 全部被吞进媒体查询, 电脑端 (>640px) 弹窗完全没样式 → 全屏宽、无圆角、无阴影, "保存"按钮挤到左下角 → 用户根本看不清/点不准, 体验极差 */
 
@@ -1730,7 +1747,7 @@
 <script>
 const SUPABASE_URL='https://jioitybssvfberfpqvgv.supabase.co';
 const SUPABASE_KEY='sb_publishable_3AU_UCoAnMu_a1gO_n6HUA_h7_DiuNt';
-const APP_VERSION='v18.48av';  // 部署版本号 — 供自动更新检测 (与服务端 index.html 的 <title> 比对); 每次部署记得同步改这两处
+const APP_VERSION='v18.48aw';  // 部署版本号 — 供自动更新检测 (与服务端 index.html 的 <title> 比对); 每次部署记得同步改这两处
 
 /* 自定义名称：localStorage 持久化，刷新保留 */
 const DEFAULT_LABELS={app:'热忱工作台', home:'🏠 首页', todo:'📋 待办事项', memo:'📝 备忘录', eye:'🌿 护眼记', warm:'💗 暖记', farm:'🌾 我的农场', water:'💧 喝水', saving:'💰 存钱', reward:'🌟 奖励', calc:'🧮 预扣'};
@@ -5863,7 +5880,13 @@ function _rewardPersistLocal(){
    - #rPageTitleEdit (标题原地编辑, div 已替换成 input) → renderReward 重建 #rewardRoot 时会销毁, 必须拦
    - 输入框/textarea 焦点 (#rGoal / #rParent / #rName / #rSettleDay) → renderReward 不再跳过, 而是在重渲染后**保留焦点 + 光标位置 + 未提交文字** (由 renderReward 内 _preserveFocus 逻辑承担).
      修复了"另一台改了扣分项, 这台因焦点落在小目标文本框里就一直显示旧列表"的同步漏. */
+/* v18.48aw: 任务/礼物清单 — 勾选集合 (批量删除用) + 拖拽中标记 (拖拽期间阻止轮询重渲染打断) */
+let __rewardSelTasks = new Set();
+let __rewardSelGifts = new Set();
+let __rewardDragging = false;
+
 function rewardEditorOpen(){
+  if(__rewardDragging) return true;                             // v18.48aw: 拖动排序中不重渲染
   if(document.querySelector('.r-modal-overlay')) return true;   // 任务/礼物增改浮层 (防御性)
   if(document.getElementById('rPageTitleEdit')) return true;    // 标题原地编辑中
   return false;
@@ -6286,6 +6309,120 @@ async function rewardDelGift(id){
   if(ok===false) toast('云端删除失败, 请刷新或重试'); else toast('✓ 已删除');
 }
 
+/* ===== v18.48aw: 任务/礼物清单 — 勾选/全选/批量删除/拖拽排序 ===== */
+function rewardSelArr(kind){ return kind==='task' ? rewardTasks : rewardGifts; }
+function rewardSelSet(kind){ return kind==='task' ? __rewardSelTasks : __rewardSelGifts; }
+
+/* 同步「全选」勾选态 + 「删除选中(N)」按钮可用态 + 每行复选框 */
+function rewardSyncSelUI(kind){
+  const root=$('rewardRoot'); if(!root) return;
+  const arr=rewardSelArr(kind), set=rewardSelSet(kind);
+  const ids=new Set((arr||[]).map(x=>x.id));
+  Array.from(set).forEach(id=>{ if(!ids.has(id)) set.delete(id); });   // 清掉已被删掉的选中项
+  const selCount=(arr||[]).filter(x=>set.has(x.id)).length;
+  const cbAll=root.querySelector(kind==='task' ? '#rTaskSelAll' : '#rGiftSelAll');
+  if(cbAll){
+    cbAll.checked = arr.length>0 && selCount===arr.length;
+    cbAll.indeterminate = selCount>0 && selCount<arr.length;
+  }
+  const btn=root.querySelector(kind==='task' ? '#rTaskDelSel' : '#rGiftDelSel');
+  if(btn){ btn.disabled = selCount===0; btn.textContent = selCount>0 ? ('删除选中('+selCount+')') : '删除选中'; }
+  root.querySelectorAll(kind==='task' ? '[data-rtask-ck]' : '[data-rgift-ck]').forEach(cb=>{
+    cb.checked = set.has(kind==='task' ? cb.dataset.rtaskCk : cb.dataset.rgiftCk);
+  });
+}
+
+function rewardToggleAll(kind, checked){
+  const arr=rewardSelArr(kind), set=rewardSelSet(kind);
+  set.clear();
+  if(checked) (arr||[]).forEach(x=>set.add(x.id));
+  rewardSyncSelUI(kind);
+}
+
+async function rewardDelSelected(kind){
+  const arr=rewardSelArr(kind), set=rewardSelSet(kind);
+  const ids=(arr||[]).filter(x=>set.has(x.id)).map(x=>x.id);
+  const nm=kind==='task' ? '任务' : '礼物';
+  if(!ids.length){ toast('请先勾选要删除的'+nm); return; }
+  if(!await rewardConfirm(`确认删除选中的 ${ids.length} 个${nm}? ${kind==='task'?'已打卡':'已兑换'}记录会保留。`)) return;
+  const del=new Set(ids);
+  if(kind==='task') rewardTasks=rewardTasks.filter(x=>!del.has(x.id));
+  else rewardGifts=rewardGifts.filter(x=>!del.has(x.id));
+  set.clear();
+  if(typeof view!=='undefined'&&view==='reward') renderReward();
+  const ok=await (kind==='task' ? saveRewardTasks() : saveRewardGifts());
+  if(ok===false) toast('云端删除失败, 请刷新或重试'); else toast('✓ 已删除 '+ids.length+' 个'+nm);
+  try{ document.dispatchEvent(new CustomEvent('reward:changed')); }catch(e){}
+}
+
+/* 拖拽排序: 按住行首 ⠿ 手柄拖动 (pointer 事件, 手机触摸 + 电脑鼠标通用);
+   拖动中实时调整 DOM 顺序, 松手后按 DOM 顺序写回 rewardTasks / rewardGifts 并存云端。 */
+function rewardInitMgrSort(){
+  const root=$('rewardRoot'); if(!root) return;
+  root.querySelectorAll('.r-drag').forEach(handle=>{
+    if(handle.__rdragBound) return;
+    handle.__rdragBound=true;
+    handle.addEventListener('pointerdown', (e)=>{
+      if(e.pointerType==='mouse' && e.button!==0) return;
+      const row=handle.closest('.r-mgr-row'); if(!row) return;
+      const list=row.parentElement; if(!list || !list.classList.contains('r-mgr')) return;
+      const kind=handle.dataset.rdrag;            // 'task' | 'gift'
+      if(kind!=='task' && kind!=='gift') return;
+      e.preventDefault(); e.stopPropagation();
+      const startOrder=Array.from(list.querySelectorAll('.r-mgr-row')).map(r=>r.dataset.rowId).join(',');
+      __rewardDragging=true;
+      rewardLockInc();                             // 拖拽期间挡住云端轮询重渲染, 防止打断
+      try{ handle.setPointerCapture(e.pointerId); }catch(_){}
+      row.classList.add('r-dragging');
+      document.body.classList.add('r-sorting');
+      const onMove=(ev)=>{
+        if(ev.pointerId!==e.pointerId) return;
+        ev.preventDefault();
+        const y=ev.clientY;
+        const edge=64;                             // 拖到屏幕上下边缘自动滚动
+        if(y<edge) window.scrollBy(0,-12);
+        else if(y>window.innerHeight-edge) window.scrollBy(0,12);
+        let el=document.elementFromPoint(ev.clientX, y);
+        if(el && el.closest && el.closest('.r-mgr-row')===row){   // 指针落在被拖行自身 → 穿透它再找目标行
+          row.style.pointerEvents='none';
+          el=document.elementFromPoint(ev.clientX, y);
+          row.style.pointerEvents='';
+        }
+        const target=el && el.closest ? el.closest('.r-mgr-row') : null;
+        if(!target || target===row || target.parentElement!==list) return;
+        const r=target.getBoundingClientRect();
+        if(y < r.top + r.height/2) list.insertBefore(row, target);
+        else list.insertBefore(row, target.nextSibling);
+      };
+      const onUp=(ev)=>{
+        if(ev.pointerId!==e.pointerId) return;
+        if(!__rewardDragging) return;
+        __rewardDragging=false;
+        document.removeEventListener('pointermove', onMove, true);
+        document.removeEventListener('pointerup', onUp, true);
+        document.removeEventListener('pointercancel', onUp, true);
+        row.classList.remove('r-dragging');
+        document.body.classList.remove('r-sorting');
+        const ids=Array.from(list.querySelectorAll('.r-mgr-row')).map(r=>r.dataset.rowId).filter(Boolean);
+        const arr=rewardSelArr(kind);
+        const byId={}; (arr||[]).forEach(x=>byId[x.id]=x);
+        const reordered=ids.map(id=>byId[id]).filter(Boolean);
+        (arr||[]).forEach(x=>{ if(ids.indexOf(x.id)<0) reordered.push(x); });
+        if(kind==='task') rewardTasks=reordered; else rewardGifts=reordered;
+        try{ renderReward(); }catch(_){}
+        if(startOrder !== ids.join(',')){
+          const p=(kind==='task') ? saveRewardTasks() : saveRewardGifts();
+          p.then(ok=>{ if(ok===false) toast('云端保存失败, 请刷新或重试'); else toast('✓ 顺序已保存'); });
+        }
+        rewardLockReleaseAfter(1500);
+      };
+      document.addEventListener('pointermove', onMove, true);
+      document.addEventListener('pointerup', onUp, true);
+      document.addEventListener('pointercancel', onUp, true);
+    });
+  });
+}
+
 function renderReward(){
   const root=$('rewardRoot'); if(!root) return;
   /* v18.48k 焦点/光标/未提交文字保留: 之前每次 renderReward 都会销毁 #rewardRoot 整个 innerHTML,
@@ -6379,8 +6516,8 @@ function renderReward(){
     return `<div class="r-rec ${cls}"><div class="r-rec-l"><div class="r-rec-name">${left}</div><div class="r-rec-time">${fmtTime(e.ts)}</div></div><div class="r-rec-r"><span>${right}</span><button class="r-rec-x" data-rdel="${esc(e.id)}" title="删除">×</button></div></div>`;
   }).join('') || '<div class="water-empty">还没有记录, 去打卡吧 ✨</div>';
 
-  const taskMgr = (rewardTasks||[]).map(tk=>`<div class="r-mgr-row"><span>${esc(tk.cat)}</span><span>${esc(tk.name)}</span><span>${tk.kind==='deduct'?'-':'+'}${tk.points}分${tk.cash?` ¥${tk.cash}`:''}</span><span><button class="r-mgr-btn" data-rtedit="${esc(tk.id)}">改</button><button class="r-mgr-btn danger" data-rtdel="${esc(tk.id)}">删</button></span></div>`).join('');
-  const giftMgr = (rewardGifts||[]).map(g=>`<div class="r-mgr-row"><span>🎁</span><span>${esc(g.name)}</span><span>${g.points}分${(g.cash>0)?` ¥${g.cash}`:''}</span><span><button class="r-mgr-btn" data-rgedit="${esc(g.id)}">改</button><button class="r-mgr-btn danger" data-rgdel="${esc(g.id)}">删</button></span></div>`).join('');  // v18.48o: 显示现金价值
+  const taskMgr = (rewardTasks||[]).map(tk=>`<div class="r-mgr-row" data-row-id="${esc(tk.id)}" data-row-kind="task"><input type="checkbox" class="r-mgr-ck" data-rtask-ck="${esc(tk.id)}"${__rewardSelTasks.has(tk.id)?' checked':''} title="勾选"><span class="r-drag" data-rdrag="task" title="按住拖动调整顺序">⠿</span><span class="r-mgr-cat">${esc(tk.cat)}</span><span class="r-mgr-name">${esc(tk.name)}</span><span class="r-mgr-score">${tk.kind==='deduct'?'-':'+'}${tk.points}分${tk.cash?` ¥${tk.cash}`:''}</span><span class="r-mgr-ops"><button class="r-mgr-btn" data-rtedit="${esc(tk.id)}">改</button><button class="r-mgr-btn danger" data-rtdel="${esc(tk.id)}">删</button></span></div>`).join('');  // v18.48aw: 加勾选框 + 拖拽手柄
+  const giftMgr = (rewardGifts||[]).map(g=>`<div class="r-mgr-row" data-row-id="${esc(g.id)}" data-row-kind="gift"><input type="checkbox" class="r-mgr-ck" data-rgift-ck="${esc(g.id)}"${__rewardSelGifts.has(g.id)?' checked':''} title="勾选"><span class="r-drag" data-rdrag="gift" title="按住拖动调整顺序">⠿</span><span class="r-mgr-cat">🎁</span><span class="r-mgr-name">${esc(g.name)}</span><span class="r-mgr-score">${g.points}分${(g.cash>0)?` ¥${g.cash}`:''}</span><span class="r-mgr-ops"><button class="r-mgr-btn" data-rgedit="${esc(g.id)}">改</button><button class="r-mgr-btn danger" data-rgdel="${esc(g.id)}">删</button></span></div>`).join('');  // v18.48o: 显示现金价值; v18.48aw: 加勾选框 + 拖拽手柄
 
   root.innerHTML = `
     <div class="card r-stat">
@@ -6435,11 +6572,13 @@ function renderReward(){
         <div class="r-set-hint">提示: 打卡区点任务 = 记一次; 扣分类自动按负分记。现金默认 ¥0 表示不发现金, 可改。</div>
       </div>
 
-      <div class="r-section-hd" style="margin-top:18px;">📝 任务清单 <button class="r-mgr-add" id="rAddTask">+ 加</button></div>
-      <div class="r-mgr">${taskMgr || '<div class="water-empty">还没有任务</div>'}</div>
+      <div class="r-section-hd" style="margin-top:18px;">📝 任务清单 <span class="r-mgr-tools"><label class="r-selall"><input type="checkbox" id="rTaskSelAll">全选</label><button class="r-mgr-btn danger" id="rTaskDelSel" disabled>删除选中</button><button class="r-mgr-add" id="rAddTask">+ 加</button></span></div>
+      <div class="r-mgr" data-mgr-list="task">${taskMgr || '<div class="water-empty">还没有任务</div>'}</div>
+      <div class="r-set-hint">按住行首 ⠿ 可拖动调整顺序；勾选后可批量删除。</div>
 
-      <div class="r-section-hd" style="margin-top:14px;">🎁 礼物清单 <button class="r-mgr-add" id="rAddGift">+ 加</button></div>
-      <div class="r-mgr">${giftMgr || '<div class="water-empty">还没有礼物</div>'}</div>
+      <div class="r-section-hd" style="margin-top:14px;">🎁 礼物清单 <span class="r-mgr-tools"><label class="r-selall"><input type="checkbox" id="rGiftSelAll">全选</label><button class="r-mgr-btn danger" id="rGiftDelSel" disabled>删除选中</button><button class="r-mgr-add" id="rAddGift">+ 加</button></span></div>
+      <div class="r-mgr" data-mgr-list="gift">${giftMgr || '<div class="water-empty">还没有礼物</div>'}</div>
+      <div class="r-set-hint">按住行首 ⠿ 可拖动调整顺序；勾选后可批量删除。</div>
     </div>
   `;
 
@@ -6453,6 +6592,15 @@ function renderReward(){
   const sb2=$('rSettleBtn'); if(sb2) sb2.onclick=rewardSettleMonth;
   const rAddT=$('rAddTask'); if(rAddT) rAddT.onclick=rewardAddTask;
   const rAddG=$('rAddGift'); if(rAddG) rAddG.onclick=rewardAddGift;
+  /* v18.48aw: 清单 全选 / 勾选 / 批量删除 / 拖拽排序 */
+  const tAll=$('rTaskSelAll'); if(tAll) tAll.onchange=()=>rewardToggleAll('task', tAll.checked);
+  const gAll=$('rGiftSelAll'); if(gAll) gAll.onchange=()=>rewardToggleAll('gift', gAll.checked);
+  const tDelSel=$('rTaskDelSel'); if(tDelSel) tDelSel.onclick=()=>rewardDelSelected('task');
+  const gDelSel=$('rGiftDelSel'); if(gDelSel) gDelSel.onclick=()=>rewardDelSelected('gift');
+  root.querySelectorAll('[data-rtask-ck]').forEach(cb=>{ cb.onchange=()=>{ if(cb.checked) __rewardSelTasks.add(cb.dataset.rtaskCk); else __rewardSelTasks.delete(cb.dataset.rtaskCk); rewardSyncSelUI('task'); }; });
+  root.querySelectorAll('[data-rgift-ck]').forEach(cb=>{ cb.onchange=()=>{ if(cb.checked) __rewardSelGifts.add(cb.dataset.rgiftCk); else __rewardSelGifts.delete(cb.dataset.rgiftCk); rewardSyncSelUI('gift'); }; });
+  rewardSyncSelUI('task'); rewardSyncSelUI('gift');
+  rewardInitMgrSort();
   const rName=$('rName'); if(rName){ rName.onchange=()=>rewardSetChildName(rName.value); }
   const rSd=$('rSettleDay'); if(rSd){ rSd.onchange=()=>rewardSetSettleDay(rSd.value); }
   const rGoal=$('rGoal'); if(rGoal){ rGoal.onblur=()=>rewardSetText('goalText',rGoal.value); }
