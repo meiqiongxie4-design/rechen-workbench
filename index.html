@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>GrowTime · v18.48ay</title>
+<title>GrowTime · v18.48az</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
@@ -1779,7 +1779,7 @@
 <script>
 const SUPABASE_URL='https://jioitybssvfberfpqvgv.supabase.co';
 const SUPABASE_KEY='sb_publishable_3AU_UCoAnMu_a1gO_n6HUA_h7_DiuNt';
-const APP_VERSION='v18.48ay';  // 部署版本号 — 供自动更新检测 (与服务端 index.html 的 <title> 比对); 每次部署记得同步改这两处
+const APP_VERSION='v18.48az';  // 部署版本号 — 供自动更新检测 (与服务端 index.html 的 <title> 比对); 每次部署记得同步改这两处
 
 /* 自定义名称：localStorage 持久化，刷新保留 */
 const DEFAULT_LABELS={app:'热忱工作台', home:'🏠 首页', todo:'📋 待办事项', memo:'📝 备忘录', eye:'🌿 护眼记', warm:'💗 暖记', farm:'🌾 我的农场', water:'💧 喝水', saving:'💰 存钱', reward:'🌟 奖励', calc:'🧮 预扣'};
@@ -2270,7 +2270,7 @@ function renderHomeCards(){
            删掉"点这去打卡 / 兑换 →"和右侧独立箭头; 整卡可点进【奖励】模块 -->
       <div class="hc" id="hcReward">
         <div class="hc-left">
-          <div class="num"><span id="hcRewardPts">0</span> 分 · ¥<span id="hcRewardCash">0.0</span></div>
+          <div class="num"><span id="hcRewardPts">0</span> 积分 · ¥<span id="hcRewardCash">0.00</span></div>  <!-- v18.48az: 积分单位写「积分」; 金额改为 积分×每分兑现比例 实时换算 -->
           <div class="sub">宝贝的积分</div>
         </div>
         <div class="hc-right"><span class="hc-face">🌟</span></div>
@@ -2304,12 +2304,14 @@ function renderHomeCards(){
   if(eyeCard) eyeCard.onclick=()=>switchView('counter');
   const todoCard=box.querySelector('.todo-summary');
   if(todoCard) todoCard.onclick=(e)=>{ if(e.target.classList&&e.target.classList.contains('ck')) return; switchView('todo'); };
-  // v19: 奖励联动卡 — 实时显示积分+本月现金, 点击进奖励页
+  // v19: 奖励联动卡 — 实时显示积分 + 积分对应金额(积分×每分兑现比例, 默认0.1), 点击进奖励页
   try{
     const rt = (typeof rewardTotals==='function') ? rewardTotals() : {pointsBal:0,cashThisMonth:0};
+    const rate = (typeof rewardPointRate==='function') ? rewardPointRate() : 0.1;   // v18.48az: 与奖励页顶部同口径换算
+    const ptsCash = Math.round((Number(rt.pointsBal)||0) * rate * 100)/100;
     /* v18.48c: 孩子名硬编码显示在 lb 里(📵),不再通过 span 注入;保留 pts/cash 更新即可 */
     const pp=$('hcRewardPts'); if(pp) pp.textContent=rt.pointsBal;
-    const pc=$('hcRewardCash'); if(pc) pc.textContent=rt.cashThisMonth.toFixed(1);
+    const pc=$('hcRewardCash'); if(pc) pc.textContent=ptsCash.toFixed(2);   // v18.48az: 改为积分换算金额 (如 1 积分 → ¥0.10)
     const rc=$('hcReward'); if(rc) rc.onclick=()=>switchView('reward');
   }catch(e){}
 }
