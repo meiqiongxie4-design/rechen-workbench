@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>GrowTime · v18.48ax</title>
+<title>GrowTime · v18.48ay</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
@@ -974,15 +974,17 @@
   .r-prog{height:8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin:4px 0 2px;}
   .r-prog-fill{height:100%;background:linear-gradient(90deg,#86efac,#22c55e);border-radius:999px;transition:width .3s;}
   .r-mod-modal{max-width:420px;}
-  .r-mod-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);}
+  .r-mod-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);border-radius:8px;}
   .r-mod-row:last-of-type{border-bottom:none;}
+  .r-mod-row.r-dragging{opacity:.92;background:#fff;border-color:var(--accent);box-shadow:0 4px 14px rgba(34,197,94,.2);}  /* v18.48ay: 模块拖拽中高亮 */
+  .r-mod-drag{flex:0 0 auto;}  /* v18.48ay: 模块行拖拽手柄 (复用 .r-drag 样式) */
   .r-mod-switch{display:inline-flex;align-items:center;gap:6px;flex:0 0 112px;font-size:13px;font-weight:600;color:#334155;cursor:pointer;user-select:none;-webkit-user-select:none;}
   .r-mod-ck{width:17px;height:17px;margin:0;accent-color:#22c55e;cursor:pointer;}
   .r-mod-title{flex:1;min-width:0;padding:7px 9px;font-size:13px;}
   .r-mod-norename{flex:1;font-size:11.5px;color:var(--muted);}
   @media (max-width:640px){
     .r-mod-row{flex-wrap:wrap;}
-    .r-mod-switch{flex:0 0 100%;}
+    .r-mod-switch{flex:1 1 calc(100% - 38px);}  /* v18.48ay: 手柄和模块名同一行, 改名输入框换到下一行 */
   }
 
   /* v18.48k: 小目标 / 家长寄语 — banner 显示卡 (在页面上方, 用户写完立刻能看到) */
@@ -1044,7 +1046,7 @@
   .r-mgr-row{display:grid;grid-template-columns:18px 28px 58px 1fr auto auto;gap:8px;align-items:center;padding:8px 10px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;font-size:13px;}
   .r-mgr-ck{width:16px;height:16px;margin:0;accent-color:#22c55e;cursor:pointer;-webkit-tap-highlight-color:transparent;}  /* v18.48aw: 清单行勾选框 */
   .r-drag{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:#94a3b8;font-size:16px;line-height:1;cursor:grab;background:#fff;border:1px solid var(--line);border-radius:6px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}  /* v18.48aw: 拖拽排序手柄 (手机/电脑通用 pointer 事件) */
-  .r-drag:active,.r-mgr-row.r-dragging .r-drag{cursor:grabbing;color:#15803d;border-color:var(--accent);background:var(--accent-soft);}
+  .r-drag:active,.r-mgr-row.r-dragging .r-drag,.r-mod-row.r-dragging .r-drag{cursor:grabbing;color:#15803d;border-color:var(--accent);background:var(--accent-soft);}
   .r-mgr-cat{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .r-mgr-name{min-width:0;word-break:break-word;}
   .r-mgr-score{white-space:nowrap;}
@@ -1777,7 +1779,7 @@
 <script>
 const SUPABASE_URL='https://jioitybssvfberfpqvgv.supabase.co';
 const SUPABASE_KEY='sb_publishable_3AU_UCoAnMu_a1gO_n6HUA_h7_DiuNt';
-const APP_VERSION='v18.48ax';  // 部署版本号 — 供自动更新检测 (与服务端 index.html 的 <title> 比对); 每次部署记得同步改这两处
+const APP_VERSION='v18.48ay';  // 部署版本号 — 供自动更新检测 (与服务端 index.html 的 <title> 比对); 每次部署记得同步改这两处
 
 /* 自定义名称：localStorage 持久化，刷新保留 */
 const DEFAULT_LABELS={app:'热忱工作台', home:'🏠 首页', todo:'📋 待办事项', memo:'📝 备忘录', eye:'🌿 护眼记', warm:'💗 暖记', farm:'🌾 我的农场', water:'💧 喝水', saving:'💰 存钱', reward:'🌟 奖励', calc:'🧮 预扣'};
@@ -5867,7 +5869,7 @@ const REWARD_DEFAULT_GIFTS = [  // v18.48o: 加 cash 字段 — 礼物现金等�
   {id:'g5', name:'去动物园/公园一日', points:150, cash:50, note:'出游'},
   {id:'g6', name:'乐高/大玩具', points:300, cash:100, note:'大目标'},
 ];
-const REWARD_DEFAULT_SETTINGS = {childName:'宝贝', settleDay:1, goalText:'', parentText:'', pageTitle:'宝贝的奖励本', pointCash:0.1, settleMode:'month', settlePoints:100, modulesHidden:{}, moduleTitles:{}};  // v18.48av: pointCash = 1 积分可兑现多少元现金 (默认 0.1 元); v18.48ax: settleMode 结算方式(month=每月结算日 / points=累计积分), settlePoints 积分兑换门槛, modulesHidden/moduleTitles 模块显隐与自定义名称
+const REWARD_DEFAULT_SETTINGS = {childName:'宝贝', settleDay:1, goalText:'', parentText:'', pageTitle:'宝贝的奖励本', pointCash:0.1, settleMode:'month', settlePoints:100, modulesHidden:{}, moduleTitles:{}, moduleOrder:[]};  // v18.48av: pointCash = 1 积分可兑现多少元现金 (默认 0.1 元); v18.48ax: settleMode 结算方式(month=每月结算日 / points=累计积分), settlePoints 积分兑换门槛, modulesHidden/moduleTitles 模块显隐与自定义名称; v18.48ay: moduleOrder 模块页面先后顺序 (空=默认顺序)
 
 /* v18.48ax: 奖励页可自由显示/隐藏 + 可改名的模块清单 */
 const REWARD_MODULES = [
@@ -5881,6 +5883,15 @@ const REWARD_MODULES = [
   {key:'giftMgr',   name:'礼物清单',   defTitle:'🎁 礼物清单',  rename:true},
 ];
 function rewardModSpec(key){ return REWARD_MODULES.find(x=>x.key===key) || null; }
+/* v18.48ay: 模块展示顺序 (用户拖拽保存的顺序优先, 没排到的按默认顺序补在末尾) */
+function rewardModOrder(){
+  const all = REWARD_MODULES.map(m=>m.key);
+  const saved = (rewardSettings && Array.isArray(rewardSettings.moduleOrder)) ? rewardSettings.moduleOrder : [];
+  const out = [];
+  saved.forEach(k=>{ if(all.indexOf(k)>=0 && out.indexOf(k)<0) out.push(k); });
+  all.forEach(k=>{ if(out.indexOf(k)<0) out.push(k); });
+  return out;
+}
 function rewardModOn(key){
   const h = rewardSettings && rewardSettings.modulesHidden;
   return !(h && typeof h==='object' && h[key]);
@@ -6250,10 +6261,12 @@ async function rewardRenameSection(key){
 function rewardOpenModuleMgr(){
   if(document.querySelector('.r-modal-overlay')) return;
   const ov=document.createElement('div'); ov.className='r-modal-overlay';
-  const rows=REWARD_MODULES.map(m=>{
+  const rows=rewardModOrder().map(key=>{     // v18.48ay: 按当前保存的顺序显示
+    const m=rewardModSpec(key); if(!m) return '';
     const on=rewardModOn(m.key);
     const title=rewardModTitle(m.key);
     return `<div class="r-mod-row" data-mod-key="${m.key}">
+      <span class="r-drag r-mod-drag" title="按住拖动调整模块先后顺序">⠿</span>
       <label class="r-mod-switch"><input type="checkbox" class="r-mod-ck"${on?' checked':''}><span>${esc(m.name)}</span></label>
       ${m.rename
         ? `<input class="r-modal-input r-mod-title" type="text" maxlength="20" value="${esc(title)}" placeholder="${esc(m.defTitle||m.name)}">`
@@ -6262,8 +6275,8 @@ function rewardOpenModuleMgr(){
   }).join('');
   ov.innerHTML=`<div class="r-modal r-mod-modal"><div class="r-modal-hd">🧩 页面模块</div>
     <div class="r-modal-body">
-      <div class="r-set-hint" style="margin:0 0 4px;">勾选 = 显示，取消勾选 = 隐藏（数据不会删除，随时可以再勾回来）；右边可直接改模块名称。</div>
-      ${rows}
+      <div class="r-set-hint" style="margin:0 0 4px;">勾选 = 显示，取消勾选 = 隐藏（数据不会删除，随时可以再勾回来）；右边可直接改模块名称。<br>按住左侧 ⠿ 上下拖动，可调整模块在页面里的先后顺序。</div>
+      <div class="r-mod-list">${rows}</div>
       <div class="r-set-hint" style="margin-top:8px;">也可以直接点页面里各模块标题上的 ✎ 单独改名。</div>
     </div>
     <div class="r-modal-actions"><button class="r-modal-btn cancel" data-act="cancel">取消</button><button class="r-modal-btn ok" data-act="ok">保存</button></div></div>`;
@@ -6271,10 +6284,54 @@ function rewardOpenModuleMgr(){
   const close=()=>{ if(ov.parentNode) ov.remove(); };
   ov.onclick=(e)=>{ if(e.target===ov) close(); };
   ov.querySelector('[data-act="cancel"]').onclick=close;
+  /* v18.48ay: 模块行拖拽排序 — 按住 ⠿ 拖动 (手机触摸 + 电脑鼠标通用) */
+  ov.querySelectorAll('.r-mod-row').forEach(row=>{
+    const handle=row.querySelector('.r-mod-drag');
+    if(!handle) return;
+    handle.addEventListener('pointerdown', (e)=>{
+      if(e.pointerType==='mouse' && e.button!==0) return;
+      e.preventDefault(); e.stopPropagation();
+      const list=row.parentElement; if(!list) return;
+      try{ row.setPointerCapture(e.pointerId); }catch(_){}
+      row.classList.add('r-dragging');
+      document.body.classList.add('r-sorting');
+      const onMove=(ev)=>{
+        if(ev.pointerId!==e.pointerId) return;
+        ev.preventDefault();
+        const modal=ov.querySelector('.r-modal');
+        const y=ev.clientY;
+        if(modal){
+          const mr=modal.getBoundingClientRect();
+          if(y<mr.top+48) modal.scrollTop-=12;
+          else if(y>mr.bottom-48) modal.scrollTop+=12;
+        }
+        row.style.pointerEvents='none';
+        const el=document.elementFromPoint(ev.clientX, y);
+        row.style.pointerEvents='';
+        const target=el && el.closest ? el.closest('.r-mod-row') : null;
+        if(!target || target===row || target.parentElement!==list) return;
+        const r=target.getBoundingClientRect();
+        if(y < r.top + r.height/2) list.insertBefore(row, target);
+        else list.insertBefore(row, target.nextSibling);
+      };
+      const onUp=(ev)=>{
+        if(ev.pointerId!==e.pointerId) return;
+        document.removeEventListener('pointermove', onMove, true);
+        document.removeEventListener('pointerup', onUp, true);
+        document.removeEventListener('pointercancel', onUp, true);
+        row.classList.remove('r-dragging');
+        document.body.classList.remove('r-sorting');
+      };
+      document.addEventListener('pointermove', onMove, true);
+      document.addEventListener('pointerup', onUp, true);
+      document.addEventListener('pointercancel', onUp, true);
+    });
+  });
   ov.querySelector('[data-act="ok"]').onclick=async()=>{
-    const hidden={}, titles={};
+    const hidden={}, titles={}, order=[];
     ov.querySelectorAll('.r-mod-row').forEach(r=>{
       const k=r.dataset.modKey;
+      order.push(k);
       const ck=r.querySelector('.r-mod-ck');
       if(ck && !ck.checked) hidden[k]=true;
       const ti=r.querySelector('.r-mod-title');
@@ -6287,6 +6344,7 @@ function rewardOpenModuleMgr(){
     });
     rewardSettings.modulesHidden=hidden;
     rewardSettings.moduleTitles=titles;
+    rewardSettings.moduleOrder=order;   // v18.48ay: 保存拖动后的模块先后顺序
     close();
     if(typeof view!=='undefined'&&view==='reward') renderReward();
     const ok=await saveRewardSettings();
@@ -6670,6 +6728,7 @@ function renderReward(){
   const settleOneCash=Math.round(settleThreshold*rate*100)/100;
   const settleRedeemPts=settleBatches*settleThreshold;
   const settleRedeemCash=Math.round(settleRedeemPts*rate*100)/100;
+  const settlePtsCash=Math.round(ptsNow*rate*100)/100;   // v18.48ay: 当前可用积分对应的金额 (积分 × 每分兑现比例)
   const settlePtsMod=ptsNow%settleThreshold;
   const settlePtsRemain=settleThreshold-settlePtsMod;
   const settlePct=ptsNow<=0?0:(settlePtsMod===0?100:Math.round(settlePtsMod/settleThreshold*100));
@@ -6684,8 +6743,8 @@ function renderReward(){
   }
   const settleHtml = settleMode==='points' ? `
     <div class="r-cash">
-      <div class="r-cash-row"><span>累计积分兑换 · 每满 ${settleThreshold} 分兑一次</span><b class="r-cash-amt">¥${settleRedeemCash.toFixed(2)}</b></div>
-      <div class="r-cash-row sub"><span>当前可用 ${ptsNow} 分${settleBatches>0?` · 已满 ${settleBatches} 次 (共 ${settleRedeemPts} 分 → ¥${settleRedeemCash.toFixed(2)})`:` · 还差 ${settlePtsRemain} 分`}</span></div>
+      <div class="r-cash-row"><span>累计积分兑换 · 每满 ${settleThreshold} 分兑一次</span><b class="r-cash-amt">¥${settlePtsCash.toFixed(2)}</b></div>  <!-- v18.48ay: 右上金额改为「当前可用积分 × 每分金额」实时换算, 如 1 分 → ¥0.10 -->
+      <div class="r-cash-row sub"><span>当前可用 ${ptsNow} 分 × ¥${rateTxt} = ¥${settlePtsCash.toFixed(2)}${settleBatches>0?` · 已满 ${settleBatches} 次 (共 ${settleRedeemPts} 分 → 可兑 ¥${settleRedeemCash.toFixed(2)})`:` · 还差 ${settlePtsRemain} 分可兑换`}</span></div>
       <div class="r-prog"><div class="r-prog-fill" style="width:${settlePct}%"></div></div>
       <div class="r-cash-row sub"><span>每次兑换: ${settleThreshold} 分 × ¥${rateTxt} = ¥${settleOneCash.toFixed(2)}</span></div>
       ${t.cashThisMonth>0.005?`<div class="r-cash-row sub"><span>另有本月任务现金 ¥${t.cashThisMonth.toFixed(2)}（兑换时一起结算）</span></div>`:''}
@@ -6731,6 +6790,7 @@ function renderReward(){
   const taskTools=`<span class="r-mgr-tools"><label class="r-selall"><input type="checkbox" id="rTaskSelAll">全选</label><button class="r-mgr-btn danger" id="rTaskDelSel" disabled>删除选中</button><button class="r-mgr-add" id="rAddTask">+ 加</button></span>`;
   const giftTools=`<span class="r-mgr-tools"><label class="r-selall"><input type="checkbox" id="rGiftSelAll">全选</label><button class="r-mgr-btn danger" id="rGiftDelSel" disabled>删除选中</button><button class="r-mgr-add" id="rAddGift">+ 加</button></span>`;
   const mOn=rewardModOn;
+  const cardHtml = {};   // v18.48ay: 各模块卡片先收进来, 最后按用户自定义顺序拼到页面上
 
   let html = `
     <div class="card r-stat">
@@ -6753,7 +6813,7 @@ function renderReward(){
   }
 
   if(mOn('taskBoard') && (addTasks.length || deductTasks.length)){
-    html += `
+    cardHtml.taskBoard = `
     <div class="card">
       ${Object.entries(addGroups).map(([k,arr])=>groupBlock(k,arr)).join('')}
       ${Object.entries(dedGroup).map(([k,arr])=>groupBlock(k,arr)).join('')}
@@ -6761,17 +6821,17 @@ function renderReward(){
   }
 
   if(mOn('giftShop')){
-    html += `
+    cardHtml.giftShop = `
     <div class="card">
       ${rewardModHead('giftShop', `<span class="r-hint">${t.pointsBal} 分可用</span>`)}
       <div class="r-gifts">${giftsHtml || '<div class="water-empty">还没有礼物, 去【礼物清单】里加吧</div>'}</div>
     </div>`;
   }
 
-  if(mOn('settle')) html += `<div class="card">${settleHtml}</div>`;
+  if(mOn('settle')) cardHtml.settle = `<div class="card">${settleHtml}</div>`;
 
   if(mOn('goal')){
-    html += `
+    cardHtml.goal = `
     <div class="card">
       ${rewardModHead('goal')}
       <textarea id="rGoal" class="r-textarea" rows="2" placeholder="例: 攒到 100 分, 周末去动物园">${esc(rewardSettings.goalText||'')}</textarea>
@@ -6781,7 +6841,7 @@ function renderReward(){
   }
 
   if(mOn('log')){
-    html += `
+    cardHtml.log = `
     <div class="card">
       ${rewardModHead('log', '<span class="r-hint">最近 30 条</span>')}
       <div class="r-recs">${recHtml}</div>
@@ -6789,7 +6849,7 @@ function renderReward(){
   }
 
   if(mOn('custom')){
-    html += `
+    cardHtml.custom = `
     <div class="card">
       ${rewardModHead('custom', '<span class="r-hint">全部可改</span>')}
       <div class="r-settings">
@@ -6820,7 +6880,7 @@ function renderReward(){
   }
 
   if(mOn('taskMgr')){
-    html += `
+    cardHtml.taskMgr = `
     <div class="card">
       ${rewardModHead('taskMgr', taskTools)}
       <div class="r-mgr" data-mgr-list="task">${taskMgr || '<div class="water-empty">还没有任务</div>'}</div>
@@ -6829,13 +6889,16 @@ function renderReward(){
   }
 
   if(mOn('giftMgr')){
-    html += `
+    cardHtml.giftMgr = `
     <div class="card">
       ${rewardModHead('giftMgr', giftTools)}
       <div class="r-mgr" data-mgr-list="gift">${giftMgr || '<div class="water-empty">还没有礼物</div>'}</div>
       <div class="r-set-hint">电脑: 按住这一行任意空白处（或 ⠿）上下拖动; 手机: 按住 ⠿ 拖动。勾选后可批量删除。</div>
     </div>`;
   }
+
+  /* v18.48ay: 按用户拖动保存的顺序输出模块卡片 (顶部积分卡 + 小目标 banner 固定在最上方) */
+  rewardModOrder().forEach(k=>{ if(cardHtml[k]) html += cardHtml[k]; });
 
   root.innerHTML = html;
 
