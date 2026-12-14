@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>GrowTime · v18.48aw</title>
+<title>GrowTime · v18.48ax</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
@@ -957,8 +957,33 @@
   #rStatCash{cursor:pointer;border-bottom:1px dashed transparent;transition:border-color .15s;}  /* v18.48av: 顶部金额可点改比例 */
   #rStatCash:hover{border-color:#b45309;}
 
-  .r-section-hd{font-size:14px;font-weight:700;color:#374151;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .r-section-hd{font-size:14px;font-weight:700;color:#374151;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
   .r-hint{font-size:11.5px;color:var(--muted);font-weight:400;}
+  /* v18.48ax: 模块标题可点击改名 + 顶部模块管理入口 + 结算方式分段按钮 + 积分门槛进度条 */
+  .r-sec-ttl{display:inline-flex;align-items:center;gap:4px;cursor:pointer;border-bottom:1px dashed transparent;padding-bottom:1px;transition:border-color .15s,color .15s;user-select:none;-webkit-user-select:none;}
+  .r-sec-ttl:hover{border-color:#94a3b8;color:#15803d;}
+  .r-sec-ttl.plain{cursor:default;}
+  .r-sec-ttl.plain:hover{border-color:transparent;color:inherit;}
+  .r-sec-pen{font-size:11px;font-weight:400;color:#94a3b8;}
+  .r-stat-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px;}
+  .r-stat-tools .r-stat-rate{margin-top:0;}
+  .r-mod-entry{user-select:none;-webkit-user-select:none;}
+  .r-seg{display:flex;gap:6px;flex:1;min-width:0;flex-wrap:wrap;}
+  .r-seg-btn{flex:1 1 120px;padding:8px 10px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:8px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap;}
+  .r-seg-btn.active{border-color:var(--accent);background:var(--accent-soft);color:#15803d;}
+  .r-prog{height:8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin:4px 0 2px;}
+  .r-prog-fill{height:100%;background:linear-gradient(90deg,#86efac,#22c55e);border-radius:999px;transition:width .3s;}
+  .r-mod-modal{max-width:420px;}
+  .r-mod-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);}
+  .r-mod-row:last-of-type{border-bottom:none;}
+  .r-mod-switch{display:inline-flex;align-items:center;gap:6px;flex:0 0 112px;font-size:13px;font-weight:600;color:#334155;cursor:pointer;user-select:none;-webkit-user-select:none;}
+  .r-mod-ck{width:17px;height:17px;margin:0;accent-color:#22c55e;cursor:pointer;}
+  .r-mod-title{flex:1;min-width:0;padding:7px 9px;font-size:13px;}
+  .r-mod-norename{flex:1;font-size:11.5px;color:var(--muted);}
+  @media (max-width:640px){
+    .r-mod-row{flex-wrap:wrap;}
+    .r-mod-switch{flex:0 0 100%;}
+  }
 
   /* v18.48k: 小目标 / 家长寄语 — banner 显示卡 (在页面上方, 用户写完立刻能看到) */
   .r-banner{padding:10px 12px;background:linear-gradient(135deg,#fff7ed 0%,#fef3c7 100%);border:1px solid #fcd34d;border-radius:12px;display:flex;flex-direction:column;gap:6px;}
@@ -1025,6 +1050,11 @@
   .r-mgr-score{white-space:nowrap;}
   .r-mgr-ops{display:flex;gap:6px;}
   .r-mgr-row.r-dragging{opacity:.92;border-color:var(--accent);background:#fff;box-shadow:0 4px 14px rgba(34,197,94,.2);}
+  @media (hover:hover) and (pointer:fine){   /* v18.48ax: 电脑端整行任意空白处都能按住拖动, 鼠标显示抓手 */
+    .r-mgr-row{cursor:grab;}
+    .r-mgr-row.r-dragging{cursor:grabbing;}
+    .r-mgr-row button,.r-mgr-row input,.r-mgr-row label{cursor:pointer;}
+  }
   body.r-sorting{user-select:none;-webkit-user-select:none;}
   .r-mgr-tools{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;}  /* v18.48aw: 清单标题右侧 全选/删除选中/+加 */
   .r-selall{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:#475569;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
@@ -1747,7 +1777,7 @@
 <script>
 const SUPABASE_URL='https://jioitybssvfberfpqvgv.supabase.co';
 const SUPABASE_KEY='sb_publishable_3AU_UCoAnMu_a1gO_n6HUA_h7_DiuNt';
-const APP_VERSION='v18.48aw';  // 部署版本号 — 供自动更新检测 (与服务端 index.html 的 <title> 比对); 每次部署记得同步改这两处
+const APP_VERSION='v18.48ax';  // 部署版本号 — 供自动更新检测 (与服务端 index.html 的 <title> 比对); 每次部署记得同步改这两处
 
 /* 自定义名称：localStorage 持久化，刷新保留 */
 const DEFAULT_LABELS={app:'热忱工作台', home:'🏠 首页', todo:'📋 待办事项', memo:'📝 备忘录', eye:'🌿 护眼记', warm:'💗 暖记', farm:'🌾 我的农场', water:'💧 喝水', saving:'💰 存钱', reward:'🌟 奖励', calc:'🧮 预扣'};
@@ -5837,7 +5867,45 @@ const REWARD_DEFAULT_GIFTS = [  // v18.48o: 加 cash 字段 — 礼物现金等�
   {id:'g5', name:'去动物园/公园一日', points:150, cash:50, note:'出游'},
   {id:'g6', name:'乐高/大玩具', points:300, cash:100, note:'大目标'},
 ];
-const REWARD_DEFAULT_SETTINGS = {childName:'宝贝', settleDay:1, goalText:'', parentText:'', pageTitle:'宝贝的奖励本', pointCash:0.1};  // v18.48av: pointCash = 1 积分可兑现多少元现金 (默认 0.1 元)
+const REWARD_DEFAULT_SETTINGS = {childName:'宝贝', settleDay:1, goalText:'', parentText:'', pageTitle:'宝贝的奖励本', pointCash:0.1, settleMode:'month', settlePoints:100, modulesHidden:{}, moduleTitles:{}};  // v18.48av: pointCash = 1 积分可兑现多少元现金 (默认 0.1 元); v18.48ax: settleMode 结算方式(month=每月结算日 / points=累计积分), settlePoints 积分兑换门槛, modulesHidden/moduleTitles 模块显隐与自定义名称
+
+/* v18.48ax: 奖励页可自由显示/隐藏 + 可改名的模块清单 */
+const REWARD_MODULES = [
+  {key:'taskBoard', name:'任务打卡',   defTitle:'',            rename:false},
+  {key:'giftShop',  name:'兑换礼物',   defTitle:'🎁 兑换礼物', rename:true},
+  {key:'settle',    name:'现金结算',   defTitle:'',            rename:false},
+  {key:'goal',      name:'我的小目标', defTitle:'🎯 我的小目标', rename:true},
+  {key:'log',       name:'记录',       defTitle:'📋 记录',      rename:true},
+  {key:'custom',    name:'自定义设置', defTitle:'⚙️ 自定义',    rename:true},
+  {key:'taskMgr',   name:'任务清单',   defTitle:'📝 任务清单',  rename:true},
+  {key:'giftMgr',   name:'礼物清单',   defTitle:'🎁 礼物清单',  rename:true},
+];
+function rewardModSpec(key){ return REWARD_MODULES.find(x=>x.key===key) || null; }
+function rewardModOn(key){
+  const h = rewardSettings && rewardSettings.modulesHidden;
+  return !(h && typeof h==='object' && h[key]);
+}
+function rewardModTitle(key){
+  const m = rewardModSpec(key);
+  const def = m ? (m.defTitle || m.name) : key;
+  const t = rewardSettings && rewardSettings.moduleTitles;
+  const v = (t && typeof t==='object') ? String(t[key]==null?'':t[key]).trim() : '';
+  return v || def;
+}
+function rewardModHead(key, rightHtml){
+  const m = rewardModSpec(key);
+  const canRename = !!(m && m.rename);
+  const t = rewardModTitle(key);
+  const head = canRename
+    ? `<span class="r-sec-ttl" role="button" tabindex="0" data-sec-rename="${key}" title="点我修改这个模块的名称">${esc(t)}<span class="r-sec-pen">✎</span></span>`
+    : `<span class="r-sec-ttl plain">${esc(t)}</span>`;
+  return `<div class="r-section-hd">${head}${rightHtml||''}</div>`;
+}
+function rewardSettleMode(){ return (rewardSettings && rewardSettings.settleMode==='points') ? 'points' : 'month'; }
+function rewardSettlePoints(){
+  const n = parseInt(rewardSettings && rewardSettings.settlePoints, 10);
+  return (isFinite(n) && n>=1) ? n : 100;
+}
 
 let rewardTasks = REWARD_DEFAULT_TASKS.slice();
 let rewardGifts = REWARD_DEFAULT_GIFTS.slice();
@@ -6078,6 +6146,35 @@ async function rewardRedeem(giftId){
 async function rewardSettleMonth(){
   const t=rewardTotals();
   const rate=rewardPointRate();
+  /* v18.48ax: 结算方式 2 — 累计积分兑换 (每满 N 分兑换一次, 例: 累计 100 分可兑换一次) */
+  if(rewardSettleMode()==='points'){
+    const threshold=rewardSettlePoints();
+    const ptsNow=Math.max(0, t.pointsBal);
+    const batches=Math.floor(ptsNow/threshold);
+    const converted=batches*threshold;
+    const ptsCash=Math.round(converted*rate*100)/100;
+    const total=Math.round((t.cashThisMonth+ptsCash)*100)/100;
+    if(total<=0.005){ toast(`积分还没满 ${threshold} 分, 还不能兑换`); return; }
+    const dtl = ptsCash>0
+      ? `${ptsNow} 分已满 ${batches} 次 × ${threshold} 分 = ${converted} 分, 兑换 ¥${ptsCash.toFixed(2)}${t.cashThisMonth>0.005?` + 本月任务现金 ¥${t.cashThisMonth.toFixed(2)}`:''}, 合计 ¥${total.toFixed(2)}`
+      : `¥${total.toFixed(2)}`;
+    if(!await rewardConfirm(`确认兑换? ${dtl}。兑换后扣掉 ${converted} 分, 并记录为已发放, 计入历史。`)) return;
+    rewardLog.push({
+      id: _rewardNewId(),
+      type:'settle',
+      name: converted>0 ? `累计${threshold}分兑换${batches>1?'×'+batches:''}` : `${t.month.replace('-','年')+'月'}现金结算`,
+      cash: t.cashThisMonth,
+      pointsConverted: converted,
+      pointCash: ptsCash,
+      ts: new Date().toISOString(),
+      month: t.month,
+    });
+    await saveRewardLog();
+    _rewardRenderHome();
+    toast(`💰 已兑换 ${converted} 分 → ¥${ptsCash.toFixed(2)}${t.cashThisMonth>0.005?` + 任务现金 ¥${t.cashThisMonth.toFixed(2)}`:''}`);
+    document.dispatchEvent(new CustomEvent('reward:changed'));
+    return;
+  }
   const ptsNow=Math.max(0, t.pointsBal);                          // v18.48av: 可兑现积分 (负分不折现)
   const ptsCash=Math.round(ptsNow*rate*100)/100;                  // v18.48av: 积分兑现现金 = 积分 × 每积分金额
   const total=Math.round((t.cashThisMonth+ptsCash)*100)/100;      // v18.48av: 待结算合计 = 任务现金 + 积分兑现
@@ -6116,6 +6213,86 @@ async function rewardDelLogEntry(id){
 async function rewardSetChildName(name){ rewardSettings.childName=name||'宝贝'; await saveRewardSettings(); _rewardRenderHome(); }
 async function rewardSetText(field, val){ rewardSettings[field]=val||''; await saveRewardSettings(); if(typeof view!=='undefined'&&view==='reward') renderReward(); }
 async function rewardSetSettleDay(d){ rewardSettings.settleDay=Math.max(1,Math.min(28,Number(d)||1)); await saveRewardSettings(); if(typeof view!=='undefined'&&view==='reward') renderReward(); }
+/* v18.48ax: 结算方式切换 — 按每月结算日 / 按累计积分门槛 (例: 累计满 100 分可兑换一次) */
+async function rewardSetSettleMode(mode){
+  rewardSettings.settleMode = (mode==='points') ? 'points' : 'month';
+  if(typeof view!=='undefined'&&view==='reward') renderReward();
+  const ok=await saveRewardSettings();
+  if(ok===false) toast('云端保存失败, 请刷新或重试');
+}
+async function rewardSetSettlePoints(d){
+  rewardSettings.settlePoints = Math.max(1, Math.min(100000, Math.round(Number(d)||100)));
+  if(typeof view!=='undefined'&&view==='reward') renderReward();
+  const ok=await saveRewardSettings();
+  if(ok===false) toast('云端保存失败, 请刷新或重试');
+}
+/* v18.48ax: 点模块标题 ✎ → 改名 (整个奖励页内所有可改名模块通用) */
+async function rewardRenameSection(key){
+  const m=rewardModSpec(key); if(!m || !m.rename) return;
+  rewardLockInc();
+  try{
+    const cur=rewardModTitle(key);
+    const v=await rewardModal({title:'✏️ 修改模块名称', submitText:'保存', fields:[
+      {key:'name', label:'模块名称 (可带 emoji)', value:cur, placeholder:(m.defTitle||m.name)},
+    ]});
+    if(!v){ rewardLockReleaseAfter(500); return; }
+    const name=String(v.name||'').trim();
+    if(!name){ toast('名称不能为空'); rewardLockReleaseAfter(500); return; }
+    if(!rewardSettings.moduleTitles || typeof rewardSettings.moduleTitles!=='object') rewardSettings.moduleTitles={};
+    rewardSettings.moduleTitles[key]=name;
+    if(typeof view!=='undefined'&&view==='reward') renderReward();
+    const ok=await saveRewardSettings();
+    if(ok===false) toast('云端保存失败, 请刷新或重试'); else toast('✓ 已改名');
+    rewardLockReleaseAfter(1500);
+  }catch(e){ rewardLockReleaseAfter(500); throw e; }
+}
+/* v18.48ax: 模块管理浮层 — 勾选显示/隐藏模块 + 改名 (顶部 🧩 模块 按钮打开) */
+function rewardOpenModuleMgr(){
+  if(document.querySelector('.r-modal-overlay')) return;
+  const ov=document.createElement('div'); ov.className='r-modal-overlay';
+  const rows=REWARD_MODULES.map(m=>{
+    const on=rewardModOn(m.key);
+    const title=rewardModTitle(m.key);
+    return `<div class="r-mod-row" data-mod-key="${m.key}">
+      <label class="r-mod-switch"><input type="checkbox" class="r-mod-ck"${on?' checked':''}><span>${esc(m.name)}</span></label>
+      ${m.rename
+        ? `<input class="r-modal-input r-mod-title" type="text" maxlength="20" value="${esc(title)}" placeholder="${esc(m.defTitle||m.name)}">`
+        : '<span class="r-mod-norename">仅显示 / 隐藏</span>'}
+    </div>`;
+  }).join('');
+  ov.innerHTML=`<div class="r-modal r-mod-modal"><div class="r-modal-hd">🧩 页面模块</div>
+    <div class="r-modal-body">
+      <div class="r-set-hint" style="margin:0 0 4px;">勾选 = 显示，取消勾选 = 隐藏（数据不会删除，随时可以再勾回来）；右边可直接改模块名称。</div>
+      ${rows}
+      <div class="r-set-hint" style="margin-top:8px;">也可以直接点页面里各模块标题上的 ✎ 单独改名。</div>
+    </div>
+    <div class="r-modal-actions"><button class="r-modal-btn cancel" data-act="cancel">取消</button><button class="r-modal-btn ok" data-act="ok">保存</button></div></div>`;
+  document.body.appendChild(ov);
+  const close=()=>{ if(ov.parentNode) ov.remove(); };
+  ov.onclick=(e)=>{ if(e.target===ov) close(); };
+  ov.querySelector('[data-act="cancel"]').onclick=close;
+  ov.querySelector('[data-act="ok"]').onclick=async()=>{
+    const hidden={}, titles={};
+    ov.querySelectorAll('.r-mod-row').forEach(r=>{
+      const k=r.dataset.modKey;
+      const ck=r.querySelector('.r-mod-ck');
+      if(ck && !ck.checked) hidden[k]=true;
+      const ti=r.querySelector('.r-mod-title');
+      const m=rewardModSpec(k);
+      if(ti && m){
+        const v=String(ti.value||'').trim();
+        const def=m.defTitle||m.name;
+        if(v && v!==def) titles[k]=v;
+      }
+    });
+    rewardSettings.modulesHidden=hidden;
+    rewardSettings.moduleTitles=titles;
+    close();
+    if(typeof view!=='undefined'&&view==='reward') renderReward();
+    const ok=await saveRewardSettings();
+    if(ok===false) toast('云端保存失败, 请刷新或重试'); else toast('✓ 模块设置已保存');
+  };
+}
 
 /* v18.48av: 奖励页顶部「1 分 = ¥0.1」/ 金额 → 弹窗修改 1 积分可兑现多少元现金 (默认 0.1) */
 async function rewardEditPointRate(){
@@ -6355,24 +6532,28 @@ async function rewardDelSelected(kind){
   try{ document.dispatchEvent(new CustomEvent('reward:changed')); }catch(e){}
 }
 
-/* 拖拽排序: 按住行首 ⠿ 手柄拖动 (pointer 事件, 手机触摸 + 电脑鼠标通用);
+/* 拖拽排序: 手机触摸 — 按住行首 ⠿ 手柄拖动; 电脑鼠标 — 按住整行任意空白处 (或 ⠿) 都能拖动;
    拖动中实时调整 DOM 顺序, 松手后按 DOM 顺序写回 rewardTasks / rewardGifts 并存云端。 */
 function rewardInitMgrSort(){
   const root=$('rewardRoot'); if(!root) return;
-  root.querySelectorAll('.r-drag').forEach(handle=>{
-    if(handle.__rdragBound) return;
-    handle.__rdragBound=true;
-    handle.addEventListener('pointerdown', (e)=>{
+  root.querySelectorAll('.r-mgr-row').forEach(row=>{
+    if(row.__rdragBound) return;
+    row.__rdragBound=true;
+    row.addEventListener('pointerdown', (e)=>{
       if(e.pointerType==='mouse' && e.button!==0) return;
-      const row=handle.closest('.r-mgr-row'); if(!row) return;
+      const handle=e.target && e.target.closest ? e.target.closest('.r-drag') : null;
+      // 触摸(手机): 只有按住行首 ⠿ 才拖, 避免和上下滚动抢手势
+      if(e.pointerType==='touch' && !handle) return;
+      // 电脑鼠标: 整行空白处都可拖, 但按钮 / 勾选框 / 输入框等控件除外
+      if(!handle && e.target && e.target.closest && e.target.closest('button,input,label,a,select,textarea')) return;
       const list=row.parentElement; if(!list || !list.classList.contains('r-mgr')) return;
-      const kind=handle.dataset.rdrag;            // 'task' | 'gift'
+      const kind=handle ? handle.dataset.rdrag : row.dataset.rowKind;   // 'task' | 'gift'
       if(kind!=='task' && kind!=='gift') return;
       e.preventDefault(); e.stopPropagation();
       const startOrder=Array.from(list.querySelectorAll('.r-mgr-row')).map(r=>r.dataset.rowId).join(',');
       __rewardDragging=true;
       rewardLockInc();                             // 拖拽期间挡住云端轮询重渲染, 防止打断
-      try{ handle.setPointerCapture(e.pointerId); }catch(_){}
+      try{ row.setPointerCapture(e.pointerId); }catch(_){}
       row.classList.add('r-dragging');
       document.body.classList.add('r-sorting');
       const onMove=(ev)=>{
@@ -6482,7 +6663,35 @@ function renderReward(){
     </div>`;
   }).join('');
 
-  const settleHtml=`
+  /* v18.48ax: 结算卡片 — 按结算方式显示: 每月结算日 / 累计积分门槛兑换 */
+  const settleMode=rewardSettleMode();
+  const settleThreshold=rewardSettlePoints();
+  const settleBatches=Math.floor(ptsNow/settleThreshold);
+  const settleOneCash=Math.round(settleThreshold*rate*100)/100;
+  const settleRedeemPts=settleBatches*settleThreshold;
+  const settleRedeemCash=Math.round(settleRedeemPts*rate*100)/100;
+  const settlePtsMod=ptsNow%settleThreshold;
+  const settlePtsRemain=settleThreshold-settlePtsMod;
+  const settlePct=ptsNow<=0?0:(settlePtsMod===0?100:Math.round(settlePtsMod/settleThreshold*100));
+  const settleTotalPtsMode=Math.round((t.cashThisMonth+settleRedeemCash)*100)/100;
+  let settleBtnLabel='';
+  if(settleBatches>0){
+    settleBtnLabel=`💰 兑换 ${settleRedeemPts} 分 (¥${settleRedeemCash.toFixed(2)})${t.cashThisMonth>0.005?` + 任务现金 ¥${t.cashThisMonth.toFixed(2)}`:''}`;
+  } else if(t.cashThisMonth>0.005){
+    settleBtnLabel=`💰 结算本月任务现金 ¥${t.cashThisMonth.toFixed(2)}`;
+  } else {
+    settleBtnLabel=`还差 ${settlePtsRemain} 分可兑换`;
+  }
+  const settleHtml = settleMode==='points' ? `
+    <div class="r-cash">
+      <div class="r-cash-row"><span>累计积分兑换 · 每满 ${settleThreshold} 分兑一次</span><b class="r-cash-amt">¥${settleRedeemCash.toFixed(2)}</b></div>
+      <div class="r-cash-row sub"><span>当前可用 ${ptsNow} 分${settleBatches>0?` · 已满 ${settleBatches} 次 (共 ${settleRedeemPts} 分 → ¥${settleRedeemCash.toFixed(2)})`:` · 还差 ${settlePtsRemain} 分`}</span></div>
+      <div class="r-prog"><div class="r-prog-fill" style="width:${settlePct}%"></div></div>
+      <div class="r-cash-row sub"><span>每次兑换: ${settleThreshold} 分 × ¥${rateTxt} = ¥${settleOneCash.toFixed(2)}</span></div>
+      ${t.cashThisMonth>0.005?`<div class="r-cash-row sub"><span>另有本月任务现金 ¥${t.cashThisMonth.toFixed(2)}（兑换时一起结算）</span></div>`:''}
+      <div class="r-cash-row sub"><span>本月挣到 ¥${t.cashEarnedMonth.toFixed(2)} · 已发放 ¥${t.cashSettledMonth.toFixed(2)}</span></div>
+      <button class="btn" id="rSettleBtn" ${settleTotalPtsMode<=0.005?'disabled':''} style="margin-top:10px;width:100%;">${esc(settleBtnLabel)}</button>
+    </div>` : `
     <div class="r-cash">
       <div class="r-cash-row"><span>${esc(monthName)}待结算</span><b class="r-cash-amt">¥${settleTotal.toFixed(2)}</b></div>  <!-- v18.48av: 待结算改为 任务现金+积分兑现 合计 -->
       <div class="r-cash-row sub"><span>任务现金 ¥${t.cashThisMonth.toFixed(2)} + 积分兑现 ${ptsNow}分×¥${rateTxt} = ¥${ptsCashNow.toFixed(2)}</span></div>  <!-- v18.48av: 积分兑现明细, 结算时一起发放 -->
@@ -6519,68 +6728,116 @@ function renderReward(){
   const taskMgr = (rewardTasks||[]).map(tk=>`<div class="r-mgr-row" data-row-id="${esc(tk.id)}" data-row-kind="task"><input type="checkbox" class="r-mgr-ck" data-rtask-ck="${esc(tk.id)}"${__rewardSelTasks.has(tk.id)?' checked':''} title="勾选"><span class="r-drag" data-rdrag="task" title="按住拖动调整顺序">⠿</span><span class="r-mgr-cat">${esc(tk.cat)}</span><span class="r-mgr-name">${esc(tk.name)}</span><span class="r-mgr-score">${tk.kind==='deduct'?'-':'+'}${tk.points}分${tk.cash?` ¥${tk.cash}`:''}</span><span class="r-mgr-ops"><button class="r-mgr-btn" data-rtedit="${esc(tk.id)}">改</button><button class="r-mgr-btn danger" data-rtdel="${esc(tk.id)}">删</button></span></div>`).join('');  // v18.48aw: 加勾选框 + 拖拽手柄
   const giftMgr = (rewardGifts||[]).map(g=>`<div class="r-mgr-row" data-row-id="${esc(g.id)}" data-row-kind="gift"><input type="checkbox" class="r-mgr-ck" data-rgift-ck="${esc(g.id)}"${__rewardSelGifts.has(g.id)?' checked':''} title="勾选"><span class="r-drag" data-rdrag="gift" title="按住拖动调整顺序">⠿</span><span class="r-mgr-cat">🎁</span><span class="r-mgr-name">${esc(g.name)}</span><span class="r-mgr-score">${g.points}分${(g.cash>0)?` ¥${g.cash}`:''}</span><span class="r-mgr-ops"><button class="r-mgr-btn" data-rgedit="${esc(g.id)}">改</button><button class="r-mgr-btn danger" data-rgdel="${esc(g.id)}">删</button></span></div>`).join('');  // v18.48o: 显示现金价值; v18.48aw: 加勾选框 + 拖拽手柄
 
-  root.innerHTML = `
+  const taskTools=`<span class="r-mgr-tools"><label class="r-selall"><input type="checkbox" id="rTaskSelAll">全选</label><button class="r-mgr-btn danger" id="rTaskDelSel" disabled>删除选中</button><button class="r-mgr-add" id="rAddTask">+ 加</button></span>`;
+  const giftTools=`<span class="r-mgr-tools"><label class="r-selall"><input type="checkbox" id="rGiftSelAll">全选</label><button class="r-mgr-btn danger" id="rGiftDelSel" disabled>删除选中</button><button class="r-mgr-add" id="rAddGift">+ 加</button></span>`;
+  const mOn=rewardModOn;
+
+  let html = `
     <div class="card r-stat">
       <div class="r-stat-left">
         <div class="r-stat-name" id="rPageTitle" title="点我修改标题">${esc(rewardSettings.pageTitle || '宝贝的奖励本')}</div>
         <div class="r-stat-pts"><span class="r-stat-pts-num">${t.pointsBal} <i>分</i></span><span class="r-stat-pts-cash" id="rStatCash" title="点我修改 1 积分兑换多少现金">¥${topCash.toFixed(2)}</span></div>  <!-- v18.48av: 金额改为按「积分×每积分兑现比例」实时显示 -->
         <div class="r-stat-sub">累计挣到 ${t.pointsEarnedTotal} 分 · 累计金额 ¥${t.cashAllTime.toFixed(2)}</div>  <!-- v18.48o: 本月待结算 → 累计金额 (历史未结总额 cashAllTime = 累计挣 - 累计发放) -->
-        <div class="r-stat-rate" id="rRateEdit" title="点我修改 1 积分兑换多少现金">1 分 = ¥${rateTxt} <span class="r-rate-pen">✏️ 改</span></div>  <!-- v18.48av: 积分兑现比例入口, 点击弹窗修改 -->
+        <div class="r-stat-tools">
+          <div class="r-stat-rate" id="rRateEdit" title="点我修改 1 积分兑换多少现金">1 分 = ¥${rateTxt} <span class="r-rate-pen">✏️ 改</span></div>  <!-- v18.48av: 积分兑现比例入口, 点击弹窗修改 -->
+          <div class="r-stat-rate r-mod-entry" id="rModMgrBtn" title="显示/隐藏页面模块，或修改模块名称">🧩 模块</div>  <!-- v18.48ax: 模块增减入口 -->
+        </div>
       </div>
-    </div>
+    </div>`;
 
-    ${(rewardSettings.goalText) ? `
+  if(mOn('goal') && rewardSettings.goalText){
+    html += `
     <div class="card r-banner" id="rGoalBanner">
-      ${rewardSettings.goalText ? `<div class="r-banner-row"><span class="r-banner-ic">🎯</span><span class="r-banner-txt">${esc(rewardSettings.goalText)}</span></div>` : ''}
-    </div>` : ''}  <!-- v18.48p: 删除 parentText banner row (用户已下线家长寄语功能, 仅保留小目标 banner) -->
+      <div class="r-banner-row"><span class="r-banner-ic">🎯</span><span class="r-banner-txt">${esc(rewardSettings.goalText)}</span></div>
+    </div>`;  <!-- v18.48p: 删除 parentText banner row (用户已下线家长寄语功能, 仅保留小目标 banner) -->
+  }
 
+  if(mOn('taskBoard') && (addTasks.length || deductTasks.length)){
+    html += `
     <div class="card">
       ${Object.entries(addGroups).map(([k,arr])=>groupBlock(k,arr)).join('')}
       ${Object.entries(dedGroup).map(([k,arr])=>groupBlock(k,arr)).join('')}
-    </div>
+    </div>`;
+  }
 
+  if(mOn('giftShop')){
+    html += `
     <div class="card">
-      <div class="r-section-hd">🎁 兑换礼物 <span class="r-hint">${t.pointsBal} 分可用</span></div>
-      <div class="r-gifts">${giftsHtml || '<div class="water-empty">还没有礼物, 去【自定义】里加吧</div>'}</div>
-    </div>
+      ${rewardModHead('giftShop', `<span class="r-hint">${t.pointsBal} 分可用</span>`)}
+      <div class="r-gifts">${giftsHtml || '<div class="water-empty">还没有礼物, 去【礼物清单】里加吧</div>'}</div>
+    </div>`;
+  }
 
-    <div class="card">${settleHtml}</div>
+  if(mOn('settle')) html += `<div class="card">${settleHtml}</div>`;
 
+  if(mOn('goal')){
+    html += `
     <div class="card">
-      <div class="r-section-hd">🎯 我的小目标</div>
+      ${rewardModHead('goal')}
       <textarea id="rGoal" class="r-textarea" rows="2" placeholder="例: 攒到 100 分, 周末去动物园">${esc(rewardSettings.goalText||'')}</textarea>
       <div class="r-text-hint">点输入框外自动保存</div>
       <!-- v18.48p: 删除家长寄语输入框 (💌 家长寄语 + #rParent textarea) — 用户下线该功能 -->
-    </div>
+    </div>`;
+  }
 
+  if(mOn('log')){
+    html += `
     <div class="card">
-      <div class="r-section-hd">📋 记录 <span class="r-hint">最近 30 条</span></div>
+      ${rewardModHead('log', '<span class="r-hint">最近 30 条</span>')}
       <div class="r-recs">${recHtml}</div>
-    </div>
+    </div>`;
+  }
 
+  if(mOn('custom')){
+    html += `
     <div class="card">
-      <div class="r-section-hd">⚙️ 自定义 <span class="r-hint">全部可改</span></div>
+      ${rewardModHead('custom', '<span class="r-hint">全部可改</span>')}
       <div class="r-settings">
         <div class="r-set-row">
           <label>宝贝名字</label>
           <input id="rName" type="text" maxlength="14" value="${esc(rewardSettings.childName||'宝贝')}" />
         </div>
         <div class="r-set-row">
+          <label>结算方式</label>
+          <div class="r-seg" id="rSettleMode">
+            <button type="button" class="r-seg-btn${settleMode==='month'?' active':''}" data-settle-mode="month">📅 按每月结算日</button>
+            <button type="button" class="r-seg-btn${settleMode==='points'?' active':''}" data-settle-mode="points">🎯 按累计积分</button>
+          </div>
+        </div>
+        ${settleMode==='month' ? `
+        <div class="r-set-row">
           <label>每月结算日</label>
           <input id="rSettleDay" type="number" min="1" max="28" value="${rewardSettings.settleDay||1}" />
+        </div>` : `
+        <div class="r-set-row">
+          <label>满多少分兑换</label>
+          <input id="rSettlePts" type="number" min="1" max="100000" value="${settleThreshold}" />
         </div>
+        <div class="r-set-hint">例: 填 100 = 累计满 100 分可兑换一次现金 (${settleThreshold} 分 × ¥${rateTxt} = ¥${(settleThreshold*rate).toFixed(2)})。</div>`}
         <div class="r-set-hint">提示: 打卡区点任务 = 记一次; 扣分类自动按负分记。现金默认 ¥0 表示不发现金, 可改。</div>
       </div>
+    </div>`;
+  }
 
-      <div class="r-section-hd" style="margin-top:18px;">📝 任务清单 <span class="r-mgr-tools"><label class="r-selall"><input type="checkbox" id="rTaskSelAll">全选</label><button class="r-mgr-btn danger" id="rTaskDelSel" disabled>删除选中</button><button class="r-mgr-add" id="rAddTask">+ 加</button></span></div>
+  if(mOn('taskMgr')){
+    html += `
+    <div class="card">
+      ${rewardModHead('taskMgr', taskTools)}
       <div class="r-mgr" data-mgr-list="task">${taskMgr || '<div class="water-empty">还没有任务</div>'}</div>
-      <div class="r-set-hint">按住行首 ⠿ 可拖动调整顺序；勾选后可批量删除。</div>
+      <div class="r-set-hint">电脑: 按住这一行任意空白处（或 ⠿）上下拖动; 手机: 按住 ⠿ 拖动。勾选后可批量删除。</div>
+    </div>`;
+  }
 
-      <div class="r-section-hd" style="margin-top:14px;">🎁 礼物清单 <span class="r-mgr-tools"><label class="r-selall"><input type="checkbox" id="rGiftSelAll">全选</label><button class="r-mgr-btn danger" id="rGiftDelSel" disabled>删除选中</button><button class="r-mgr-add" id="rAddGift">+ 加</button></span></div>
+  if(mOn('giftMgr')){
+    html += `
+    <div class="card">
+      ${rewardModHead('giftMgr', giftTools)}
       <div class="r-mgr" data-mgr-list="gift">${giftMgr || '<div class="water-empty">还没有礼物</div>'}</div>
-      <div class="r-set-hint">按住行首 ⠿ 可拖动调整顺序；勾选后可批量删除。</div>
-    </div>
-  `;
+      <div class="r-set-hint">电脑: 按住这一行任意空白处（或 ⠿）上下拖动; 手机: 按住 ⠿ 拖动。勾选后可批量删除。</div>
+    </div>`;
+  }
+
+  root.innerHTML = html;
 
   root.querySelectorAll('[data-rtask]').forEach(b=>{ b.onclick=()=>rewardEarn(b.dataset.rtask); });
   root.querySelectorAll('[data-rredeem]').forEach(b=>{ b.onclick=()=>rewardRedeem(b.dataset.rredeem); });
@@ -6608,6 +6865,14 @@ function renderReward(){
   const rpt=$('rPageTitle'); if(rpt) rpt.onclick=rewardEditTitle;
   const rRate=$('rRateEdit'); if(rRate) rRate.onclick=rewardEditPointRate;          // v18.48av: 顶部比例入口
   const rStatCash=$('rStatCash'); if(rStatCash) rStatCash.onclick=rewardEditPointRate;  // v18.48av: 点顶部金额也能改比例
+  /* v18.48ax: 模块管理 / 模块标题点击改名 / 结算方式切换 / 积分门槛 */
+  const rModBtn=$('rModMgrBtn'); if(rModBtn) rModBtn.onclick=rewardOpenModuleMgr;
+  root.querySelectorAll('[data-sec-rename]').forEach(el=>{
+    el.onclick=()=>rewardRenameSection(el.dataset.secRename);
+    el.onkeydown=(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); rewardRenameSection(el.dataset.secRename); } };
+  });
+  root.querySelectorAll('[data-settle-mode]').forEach(b=>{ b.onclick=()=>rewardSetSettleMode(b.dataset.settleMode); });
+  const rSp=$('rSettlePts'); if(rSp){ rSp.onchange=()=>rewardSetSettlePoints(rSp.value); }
 
   /* v18.48k 焦点恢复 (见函数顶部说明): 用户正在输入 #rGoal/#rParent/#rName/#rSettleDay 时, renderReward 重建后应保留光标位置 + 未保存的文字, 不打断用户 */
   if(prevFocusId){
