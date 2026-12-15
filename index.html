@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>GrowTime · v18.48az</title>
+<title>GrowTime · v18.48ba</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
@@ -1779,7 +1779,7 @@
 <script>
 const SUPABASE_URL='https://jioitybssvfberfpqvgv.supabase.co';
 const SUPABASE_KEY='sb_publishable_3AU_UCoAnMu_a1gO_n6HUA_h7_DiuNt';
-const APP_VERSION='v18.48az';  // 部署版本号 — 供自动更新检测 (与服务端 index.html 的 <title> 比对); 每次部署记得同步改这两处
+const APP_VERSION='v18.48ba';  // 部署版本号 — 供自动更新检测 (与服务端 index.html 的 <title> 比对); 每次部署记得同步改这两处
 
 /* 自定义名称：localStorage 持久化，刷新保留 */
 const DEFAULT_LABELS={app:'热忱工作台', home:'🏠 首页', todo:'📋 待办事项', memo:'📝 备忘录', eye:'🌿 护眼记', warm:'💗 暖记', farm:'🌾 我的农场', water:'💧 喝水', saving:'💰 存钱', reward:'🌟 奖励', calc:'🧮 预扣'};
@@ -6069,17 +6069,23 @@ function rewardFmtRate(r){
   const n = Number(r);
   return isFinite(n) ? String(Math.round(n*10000)/10000) : '0.1';
 }
+/* v18.48ba: 把积分按当前兑现比例换算成金额 (元, 精确到分) */
+function rewardPointsCash(points){
+  return Math.round((Number(points)||0) * rewardPointRate() * 100)/100;
+}
 
 function rewardTotals(){
-  let pointsBal=0, pointsEarnedTotal=0;
+  let pointsBal=0, pointsEarnedTotal=0, pointsEarnedMonth=0;
   let cashEarnedMonth=0, cashEarnedAll=0;
   let cashSettledMonth=0, cashSettledAll=0;
+  let pointCashSettledMonth=0, pointCashSettledAll=0;   // v18.48ba: 已发放记录里的积分兑现金额
   const month=_rewardThisMonth();
   (rewardLog||[]).forEach(e=>{
     if(!e) return;
     if(e.type==='earn'){
       const p=Number(e.points)||0;
       pointsBal += p; pointsEarnedTotal += p;
+      if((e.month||'')===month) pointsEarnedMonth += p;   // v18.48ba: 本月挣到的积分
       const c=Number(e.cash)||0;
       if(c>0) cashEarnedAll += c;
       if(c<0) cashEarnedAll += c;   // 扣分也可能扣现金
@@ -6093,14 +6099,18 @@ function rewardTotals(){
       const c=Number(e.cash)||0;
       if((e.month||'')===month) cashSettledMonth += c;
       cashSettledAll += c;
+      const pc=Number(e.pointCash)||0;                    // v18.48ba: 结算记录里积分兑现的现金部分
+      pointCashSettledAll += pc;
+      if((e.month||'')===month) pointCashSettledMonth += pc;
       pointsBal -= (Number(e.pointsConverted)||0);   // v18.48av: 结算时已把积分折现发掉, 扣掉对应积分 (避免重复兑现)
     }
   });
   return {
-    pointsBal, pointsEarnedTotal,
+    pointsBal, pointsEarnedTotal, pointsEarnedMonth,
     cashThisMonth: cashEarnedMonth - cashSettledMonth,
     cashAllTime: cashEarnedAll - cashSettledAll,
-    cashEarnedMonth, cashSettledMonth,
+    cashEarnedMonth, cashSettledMonth, cashEarnedAll, cashSettledAll,
+    pointCashSettledMonth, pointCashSettledAll,
     month,
   };
 }
@@ -6686,6 +6696,13 @@ function renderReward(){
   const rate=rewardPointRate();
   const rateTxt=rewardFmtRate(rate);
   const topCash=Math.round(t.pointsBal*rate*100)/100;          // 顶部金额 = 当前积分 × 每积分金额
+  /* v18.48ba: 本月/累计 挣到与已发放, 都把积分按当前比例折算进去 */
+  const monthPtsCash=rewardPointsCash(t.pointsEarnedMonth);
+  const monthEarnCash=Math.round((t.cashEarnedMonth+monthPtsCash)*100)/100;
+  const monthPaidCash=Math.round((t.cashSettledMonth+t.pointCashSettledMonth)*100)/100;
+  const allPtsCash=rewardPointsCash(t.pointsEarnedTotal);
+  const allEarnCash=Math.round((t.cashEarnedAll+allPtsCash)*100)/100;
+  const allPaidCash=Math.round((t.cashSettledAll+t.pointCashSettledAll)*100)/100;
   const ptsNow=Math.max(0, t.pointsBal);                       // 可兑现积分 (负分不折现)
   const ptsCashNow=Math.round(ptsNow*rate*100)/100;            // 积分可兑现现金
   const settleTotal=Math.round((t.cashThisMonth+ptsCashNow)*100)/100;  // 待结算合计 = 任务现金 + 积分兑现
@@ -6750,14 +6767,14 @@ function renderReward(){
       <div class="r-prog"><div class="r-prog-fill" style="width:${settlePct}%"></div></div>
       <div class="r-cash-row sub"><span>每次兑换: ${settleThreshold} 分 × ¥${rateTxt} = ¥${settleOneCash.toFixed(2)}</span></div>
       ${t.cashThisMonth>0.005?`<div class="r-cash-row sub"><span>另有本月任务现金 ¥${t.cashThisMonth.toFixed(2)}（兑换时一起结算）</span></div>`:''}
-      <div class="r-cash-row sub"><span>本月挣到 ¥${t.cashEarnedMonth.toFixed(2)} · 已发放 ¥${t.cashSettledMonth.toFixed(2)}</span></div>
+      <div class="r-cash-row sub"><span>本月挣到 ¥${monthEarnCash.toFixed(2)}${t.pointsEarnedMonth?`（含 ${t.pointsEarnedMonth} 积分折算 ¥${monthPtsCash.toFixed(2)}）`:''} · 已发放 ¥${monthPaidCash.toFixed(2)}${t.pointCashSettledMonth>0?`（含积分兑现 ¥${t.pointCashSettledMonth.toFixed(2)}）`:''}</span></div>  <!-- v18.48ba: 把积分按当前比例折算后计入挣到/已发放 -->
       <button class="btn" id="rSettleBtn" ${settleTotalPtsMode<=0.005?'disabled':''} style="margin-top:10px;width:100%;">${esc(settleBtnLabel)}</button>
     </div>` : `
     <div class="r-cash">
       <div class="r-cash-row"><span>${esc(monthName)}待结算</span><b class="r-cash-amt">¥${settleTotal.toFixed(2)}</b></div>  <!-- v18.48av: 待结算改为 任务现金+积分兑现 合计 -->
       <div class="r-cash-row sub"><span>任务现金 ¥${t.cashThisMonth.toFixed(2)} + 积分兑现 ${ptsNow}分×¥${rateTxt} = ¥${ptsCashNow.toFixed(2)}</span></div>  <!-- v18.48av: 积分兑现明细, 结算时一起发放 -->
-      <div class="r-cash-row sub"><span>本月挣到 ¥${t.cashEarnedMonth.toFixed(2)} · 已发放 ¥${t.cashSettledMonth.toFixed(2)}</span></div>
-      <div class="r-cash-row sub"><span>全部时间: 挣 ¥${t.cashAllTime.toFixed(2)} · 发放 ¥${(t.cashAllTime - t.cashThisMonth).toFixed(2)}</span></div>
+      <div class="r-cash-row sub"><span>本月挣到 ¥${monthEarnCash.toFixed(2)}${t.pointsEarnedMonth?`（含 ${t.pointsEarnedMonth} 积分折算 ¥${monthPtsCash.toFixed(2)}）`:''} · 已发放 ¥${monthPaidCash.toFixed(2)}${t.pointCashSettledMonth>0?`（含积分兑现 ¥${t.pointCashSettledMonth.toFixed(2)}）`:''}</span></div>  <!-- v18.48ba: 把积分按当前比例折算后计入挣到/已发放 -->
+      <div class="r-cash-row sub"><span>全部时间: 挣 ¥${allEarnCash.toFixed(2)}（含 ${t.pointsEarnedTotal} 积分折算 ¥${allPtsCash.toFixed(2)}） · 发放 ¥${allPaidCash.toFixed(2)}</span></div>  <!-- v18.48ba: 累计口径同步把积分折算进去 -->
       <button class="btn" id="rSettleBtn" ${settleTotal<=0.005?'disabled':''} style="margin-top:10px;width:100%;">💰 结算${esc(monthName)}现金</button>
     </div>`;
 
@@ -6799,7 +6816,7 @@ function renderReward(){
       <div class="r-stat-left">
         <div class="r-stat-name" id="rPageTitle" title="点我修改标题">${esc(rewardSettings.pageTitle || '宝贝的奖励本')}</div>
         <div class="r-stat-pts"><span class="r-stat-pts-num">${t.pointsBal} <i>分</i></span><span class="r-stat-pts-cash" id="rStatCash" title="点我修改 1 积分兑换多少现金">¥${topCash.toFixed(2)}</span></div>  <!-- v18.48av: 金额改为按「积分×每积分兑现比例」实时显示 -->
-        <div class="r-stat-sub">累计挣到 ${t.pointsEarnedTotal} 分 · 累计金额 ¥${t.cashAllTime.toFixed(2)}</div>  <!-- v18.48o: 本月待结算 → 累计金额 (历史未结总额 cashAllTime = 累计挣 - 累计发放) -->
+        <div class="r-stat-sub" title="累计金额 = 累计挣到的积分按当前兑换比例折算">累计挣到 ${t.pointsEarnedTotal} 积分 · 累计金额 ¥${allPtsCash.toFixed(2)}</div>  <!-- v18.48ba: 金额改为 累计挣到积分×当前比例, 与首页/结算卡口径一致 -->
         <div class="r-stat-tools">
           <div class="r-stat-rate" id="rRateEdit" title="点我修改 1 积分兑换多少现金">1 分 = ¥${rateTxt} <span class="r-rate-pen">✏️ 改</span></div>  <!-- v18.48av: 积分兑现比例入口, 点击弹窗修改 -->
           <div class="r-stat-rate r-mod-entry" id="rModMgrBtn" title="显示/隐藏页面模块，或修改模块名称">🧩 模块</div>  <!-- v18.48ax: 模块增减入口 -->
